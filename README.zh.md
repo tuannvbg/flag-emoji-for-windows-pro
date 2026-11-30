@@ -41,6 +41,10 @@
 > **100% 解决 [Chasmical/flag-emojis-for-windows#3](https://github.com)：** 突破 OpenType 65,535 字形上限，通过 HarfBuzz + Skia 与智能槽位回收为 **Unicode 17.0、18.0 及未来版本**提供完整的多肤色 ZWJ 支持！
 
 ---
+## 💡 未来路线图与社区构想
+
+* **跨表多系统通用混合架构（`COLRv1 + sbix + CBDT` 共享 `GID` 技术）：**  
+  由于本引擎已通过 **共享字形 ID（`Shared GID`）** 成功融合原生 `COLRv1` 与 `CBDT`，并具备多分辨率 `sbix` 生成模块（`make_apple_multistrike.py`），下一步架构演进是将 **`COLRv1 + sbix + CBDT`**（或 **`sbix + CBDT`**）封装进同一个 `.ttf` 字体文件中——在不增加 `GID` 体积的前提下，实现 **Windows 10/11**（`COLRv1`/`CBDT`）、**Android**（`CBDT`）以及 **macOS / iOS / Adobe 设计套件**（`sbix`）全平台原生渲染。*（欢迎拥有 macOS/iOS 设备的社区开发者共同测试与贡献代码！）*
 
 ## 📦 四大优化发行版本
 
