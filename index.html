@@ -184,7 +184,8 @@
       </div>
       <div class="card">
         <h3 data-i18n="day2_t">Day 2: Cracking 65,535 Glyphs & ZWJ</h3>
-        <p data-i18n="day2_d">Harvested unused internal COLR component slots to fit 3,136 dynamic multi-skin-tone ZWJ sequences (HarfBuzz + Skia) plus Unicode 18.0—locking the font safely at 65,527 / 65,535 OpenType glyphs.</p>
+        <p data-i18n="day2_d">Keeps native COLRv1 vectors 100% untouched while recycling internal COLR slots to pack 3,136 multi-skin ZWJ sequences + 262 flags + Unicode 18.0 into CBDT—leaving 65,077 free slots on PureHybrid (458/65,535) and 58,456 free slots on FullHybrid (7,079/65,535), enough for Unicode 19.0+ for centuries to come.
+.</p>
       </div>
       <div class="card">
         <h3 data-i18n="day3_t">Day 3: Termux & System Fallback</h3>
@@ -266,14 +267,6 @@
           <span data-i18n="g4_d">Stripping FALLBACK_CHARS restored crisp arrows/dashes on MagicOS alongside 7,079 3D emojis.</span>
         </div>
       </div>
-	  <div class="shot">
-        <img src="assets/debug_5_win10.png" alt="Windows 10 Fluent 3D & Picker Verified" onerror="this.style.opacity=0.25" />
-        <div class="shot-cap">
-          <strong data-i18n="g5_t">5. Verified on Windows 10 (Win + . Picker & Chrome)</strong>
-          <span data-i18n="g5_d">Upgrades legacy flat Windows 10 emojis into Windows 11 Fluent 3D across the system picker and browsers.</span>
-        </div>
-      </div>
-	
     </div>
 
   </section>
@@ -314,7 +307,7 @@ const I18N = {
     day1_t: "Day 1: Pure Hybrid Architecture",
     day1_d: "Instead of merging COLR+COLR and hitting the 65,536 CPAL color ceiling, we kept Windows 11's native COLRv1 untouched and engineered a clean CBDT shell (13.59 MB) strictly for the 262 missing flags and Unicode 18.0.",
     day2_t: "Day 2: Cracking 65,535 Glyphs & ZWJ",
-    day2_d: "Harvested unused internal COLR component slots to fit 3,136 dynamic multi-skin-tone ZWJ sequences (HarfBuzz + Skia) plus Unicode 18.0—locking the font safely at 65,527 / 65,535 OpenType glyphs.",
+    day2_d: "Keeps native COLRv1 vectors 100% untouched while recycling internal COLR slots to pack 3,136 multi-skin ZWJ sequences + 262 flags + Unicode 18.0 into CBDT—leaving 65,077 free slots on PureHybrid (458/65,535) and 58,456 free slots on FullHybrid (7,079/65,535), enough for Unicode 19.0+ for centuries to come.",
     day3_t: "Day 3: Termux & System Fallback",
     day3_d: "Moved packaging directly onto Android Termux for instant testing. By comparing against iOS .hwt themes, we discovered removing text arrows & dashes from cmap triggers Android's native system fallback cleanly.",
     sec_editions: "📦 4 Optimized Release Editions",
@@ -332,8 +325,6 @@ const I18N = {
     g3_d: "On Honor MagicOS, 3D emojis worked, but text arrows (→) and dashes (—) turned blank.",
     g4_t: "4. 100% Solved: System Fallback & 13.59MB PC",
     g4_d: "Stripping FALLBACK_CHARS restored crisp arrows/dashes on MagicOS alongside 7,079 3D emojis.",
-	g5_t: "5. Verified on Windows 10 (Win + . Picker & Chrome)",
-    g5_d: "Upgrades legacy flat Windows 10 emojis into Windows 11 Fluent 3D across both the system picker and browsers.",
     sec_cli: "⚡ Quick Build Commands",
     cli_pc: "Windows 11 Pure Hybrid (~60s build, 13.59 MB):",
     cli_mob: "Full 3D Pack + Honor / Huawei .hwt Theme:",
@@ -349,7 +340,7 @@ const I18N = {
     day1_t: "Ngày 1: Kiến Trúc Pure Hybrid",
     day1_d: "Thay vì gộp COLR+COLR và đụng trần 65.536 màu CPAL, chúng tôi giữ nguyên 100% vector COLRv1 gốc của Windows 11 và tạo vỏ CBDT tinh gọn (13.59 MB) dành riêng cho 262 quốc kỳ & Unicode 18.0.",
     day2_t: "Ngày 2: Phá Trần 65.535 Glyph & ZWJ",
-    day2_d: "Tái chế các ô glyph COLR ẩn bên trong font để nhồi đủ 3.136 chuỗi ZWJ đa tông da (HarfBuzz + Skia) cùng Unicode 18.0 — khóa tổng số glyph an toàn ở mức 65.527 / 65.535.",
+    day2_d: "Giữ nguyên 100% vector COLRv1 gốc và tái chế slot COLR nội bộ để đóng gói 3.136 chuỗi ZWJ đa tông da + 262 cờ + Unicode 18.0 vào CBDT—còn dư tới 65.077 slot trống trên bản PureHybrid (458/65.535) và 58.456 slot trống trên bản FullHybrid (7.079/65.535), đủ sức gánh Unicode 19.0+ trong hàng trăm năm tới.",
     day3_t: "Ngày 3: Termux & Bí Quyết System Fallback",
     day3_d: "Chuyển thẳng khâu đóng gói sang Android Termux để test tức thì. Đối chiếu trực tiếp với theme iOS .hwt, phát hiện việc gỡ mũi tên & dấu gạch khỏi cmap sẽ kích hoạt fallback tự nhiên của Android.",
     sec_editions: "📦 4 Phiên Bản Phát Hành Tối Ưu",
@@ -367,7 +358,6 @@ const I18N = {
     g3_d: "Trên Honor MagicOS, emoji 3D lên đẹp nhưng mũi tên (→) và dấu gạch dài (—) bị trắng xóa.",
     g4_t: "4. Cán Đích Hoàn Mỹ: System Fallback & Win11 13.59MB",
     g4_d: "Gỡ FALLBACK_CHARS khỏi cmap khôi phục trọn vẹn mũi tên/gạch dài cùng 7.079 emoji 3D.",
-	g5_t: "5. Kiểm Chứng Trên Windows 10 (Bảng Win + . & Chrome)", g5_d: "Hô biến bộ emoji phẳng cũ kỹ của Windows 10 thành giao diện Fluent 3D của Windows 11 trên cả bảng chọn hệ thống lẫn trình duyệt.",
     sec_cli: "⚡ Lệnh Build Nhanh",
     cli_pc: "Bản Windows 11 Pure Hybrid (~60 giây, 13.59 MB):",
     cli_mob: "Bản Full 3D & Theme Honor / Huawei .hwt:",
@@ -383,7 +373,7 @@ const I18N = {
     day1_t: "第 1 天：纯净混合架构",
     day1_d: "摒弃易触及 65,536 色上限的 COLR+COLR 合并方案，完整保留 Win11 原生 COLRv1 矢量，仅为缺失的 262 面国旗与 Unicode 18.0 构建精简 CBDT 外壳 (13.59 MB)。",
     day2_t: "第 2 天：突破 65,535 字形上限",
-    day2_d: "回收字体内部闲置的 COLR 组件槽位，通过 HarfBuzz + Skia 渲染全部 3,136 个多肤色 ZWJ 序列与 Unicode 18.0，将总字形安全锁定在 65,527 / 65,535。",
+    day2_d: "完整保留 100% 原生 COLRv1 矢量，并回收内部 COLR 槽位将 3,136 个多肤色 ZWJ 序列 + 262 面旗帜 + Unicode 18.0 打包进 CBDT——PureHybrid 仍余 65,077 个空闲槽位 (458/65,535)，FullHybrid 仍余 58,456 个空闲槽位 (7,079/65,535)，足以容纳未来数百年的 Unicode 19.0+。",
     day3_t: "第 3 天：Termux 与系统回退机制",
     day3_d: "将打包流程直接迁移至手机 Termux 实时调试。通过对比 iOS .hwt 主题，发现从 cmap 中移除文本箭头与破折号即可触发 Android 原生字体回退。",
     sec_editions: "📦 四大优化发行版本",
@@ -401,7 +391,6 @@ const I18N = {
     g3_d: "在荣耀 MagicOS 上 3D 表情正常，但文本箭头 (→) 与破折号 (—) 变成了空白。",
     g4_t: "4. 完美收官：系统回退与 Win11 13.59MB 版",
     g4_d: "移除 cmap 中的 FALLBACK_CHARS 后，箭头与破折号清晰显示，7,079 个 3D 表情完整呈现。",
-	g5_t: "5. Windows 10 实测验证 (Win + . 面板与 Chrome)", g5_d: "将 Windows 10 传统扁平表情升级为 Windows 11 Fluent 3D 风格，系统面板与浏览器全面生效。",
     sec_cli: "⚡ 快速构建命令",
     cli_pc: "Windows 11 纯净混合版 (约 60 秒构建，13.59 MB)：",
     cli_mob: "完整 3D 版与荣耀/华为 .hwt 主题：",
@@ -417,7 +406,7 @@ const I18N = {
     day1_t: "День 1: Чистая гибридная архитектура",
     day1_d: "Вместо слияния COLR+COLR и упора в лимит 65 536 цветов CPAL мы сохранили нативный COLRv1 Windows 11 и создали легкую оболочку CBDT (13.59 МБ) только для 262 флагов и Unicode 18.0.",
     day2_t: "День 2: Преодоление лимита 65 535 глифов",
-    day2_d: "Переработали неиспользуемые слоты COLR, чтобы вместить 3 136 ZWJ-последовательностей (HarfBuzz + Skia) и Unicode 18.0, зафиксировав шрифт на отметке 65 527 / 65 535 глифов.",
+    day2_d: "Сохраняет 100% нативных векторов COLRv1 и перерабатывает внутренние слоты COLR для упаковки 3 136 ZWJ-связок + 262 флагов + Unicode 18.0 в CBDT — оставляя 65 077 свободных слотов в PureHybrid (458/65 535) и 58 456 свободных слотов в FullHybrid (7 079/65 535), чего хватит для Unicode 19.0+ на столетия вперёд.",
     day3_t: "День 3: Termux и системный Fallback",
     day3_d: "Перенесли сборку в Android Termux для мгновенных тестов. Сравнив с темами iOS .hwt, мы выяснили, что удаление стрелок и тире из cmap запускает нативный fallback Android.",
     sec_editions: "📦 4 оптимизированные редакции",
@@ -426,7 +415,6 @@ const I18N = {
     ed2_d: "Полный COLRv1 + 7 079 3D-битмапов 109px (3 136 ZWJ-серий + 262 флага + U18.0)",
     ed3_d: "Чистый растр 3D в 8 разрешениях (20, 32, 40, 48, 64, 96, 160, 192 px), без COLR",
     ed4_d: "7 079 3D-битмапов + 342 VS16 Format 14 + 6 144 правил GSUB + системный Fallback",
-	g5_t: "5. Проверено на Windows 10 (Панель Win + . и Chrome)", g5_d: "Превращает устаревшие плоские эмодзи Windows 10 в объемные Fluent 3D в системной панели и браузерах.",
     sec_gallery: "🕵️ Галерея отладки и проверки",
     g1_t: "1. Windows 11: 262 флага и Emoji 1.0–17.0",
     g1_d: "Первый этап гибрида: все 262 флага и 3D-эмодзи безупречно работают в Блокноте и браузерах.",
