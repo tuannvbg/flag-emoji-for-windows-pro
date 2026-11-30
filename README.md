@@ -37,8 +37,8 @@ Combines native Windows 11 **3D `COLRv1`** vectors with **7,079+ crisp `CBDT/CBL
 
 1. **Pure PC Hybrid Mode (`--pc-hybrid` — `13.59 MB`):**  
    Instead of bloating Windows 11 fonts with redundant bitmaps, `--pc-hybrid` builds a minimal 1-glyph `CBDT` shell (`12.34 MB`) and injects only the **262 missing flags + Unicode 18.0** (`13.59 MB` final)—preserving **100% lossless native `COLRv1` vectors** for all built-in Windows 11 emojis and ZWJ sequences.
-2. **Cracking the 65,535 OpenType Glyph Ceiling (Slot Recycling):**  
-   Harvests unused internal `COLR` component slots (`recyclable_step1`) to pack **3,136 dynamic multi-person & multi-skin-tone ZWJ sequences** (*Neutrals Holding Hands `🧑🏻‍🤝‍🧑🏼`*, *Fight Cloud `👩🏿‍  ‍👩🏾`*, *Bunny Ears `👩🏿‍🐰‍👩🏾`*, *Wrestling `👩🏿‍🤼‍👩🏾`*, *Ballet Dancers `🧑🏻‍🩰`*) + **262 flags** + **Unicode 18.0** safely under the 16-bit OpenType limit (`65,527 / 65,535` glyphs).
+2. **Independent `COLRv1` & `CBDT` Layers + Century-Scale Capacity (Slot Recycling):**  
+   Microsoft's native `COLRv1` vector table remains **100% untouched** (`0` vector glyphs added—so Microsoft handles its own vector budget when Windows updates). Meanwhile, our independent `CBDT` bitmap layer uses only **`458` slots** (`PureHybrid`, `65,352 / 65,535` total) or **`7,079` slots** (`FullHybrid`, `65,527 / 65,535` total) by recycling redundant internal `COLR` component slots (`recyclable_step1`). This packs **3,136 dynamic multi-person & multi-skin-tone ZWJ sequences** (*Neutrals Holding Hands `🧑🏻‍🤝‍🧑🏼`*, *Fight Cloud `👩🏿‍😶‍🌫️‍👩🏾`*, *Bunny Ears `👩🏿‍🐰‍👩🏾`*, *Wrestling `👩🏿‍🤼‍👩🏾`*, *Ballet Dancers `🧑🏻‍🩰`*) + **262 flags** + **Unicode 18.0** today—while leaving **`65,535 - 7,079 = 58,456` free `CBDT` slots**, enough headroom for **Unicode 19.0, 20.0+ for centuries to come**.
 3. **Apple + Noto Ultra HD 8-Strike (`20 → 192px`):**  
    `make_apple_multistrike.py` strips `COLR/CPAL` and parallel-downscales a master `192px` font into **8 crisp PPEM strikes (`20, 32, 40, 48, 64, 96, 160, 192 px`)**—surpassing Apple Color Emoji's 7-strike ceiling for 2K/4K displays.
 4. **MagicOS / Android System Fallback Mastery (`FALLBACK_CHARS`):**  
