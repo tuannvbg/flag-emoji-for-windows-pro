@@ -33,7 +33,11 @@ Kết hợp giữa vector **3D `COLRv1`** nguyên bản của Microsoft với **
 1. **Chế Độ Pure PC Hybrid (`--pc-hybrid` — `13.59 MB`):**  
    Thay vì làm phình dung lượng font trên Windows 11 bằng hàng nghìn ảnh thừa, `--pc-hybrid` chỉ tạo một vỏ bảng `CBDT` tối giản từ 1 glyph mẫu (`12.34 MB`) và cấy đúng phần còn thiếu là **262 quốc kỳ + Full Unicode 18.0** (`13.59 MB` thành phẩm) — giữ nguyên **100% vector `COLRv1` gốc** cho mọi emoji và tổ hợp ZWJ có sẵn của Windows 11.
 2. **Hai Lớp `COLRv1` & `CBDT` Độc Lập + Sức Chứa Hàng Trăm Năm (Tái Chế Slot):**  
-   Bảng vector `COLRv1` nguyên bản của Microsoft được giữ nguyên **100%** (không thêm bất kỳ một glyph vector nào — Microsoft sẽ tự cân đối ngân sách vector của họ khi Windows cập nhật). Trong khi đó, lớp bitmap `CBDT` độc lập chỉ sử dụng **`458` slot** (bản `PureHybrid`, tổng `65.352 / 65.535`) hoặc **`7.079` slot** (bản `FullHybrid`, tổng `65.527 / 65.535`) nhờ tái chế các slot thành phần `COLR` nội bộ dư thừa (`recyclable_step1`). Cơ chế này đóng gói trọn vẹn **3.136 chuỗi ZWJ đa người & đa tông da** (*Cặp đôi trung tính nắm tay `🧑🏻‍🤝‍🧑🏼`*, *Đám mây đánh nhau `👩🏿‍😶‍🌫️‍👩🏾`*, *Tai thỏ `👩🏿‍🐰‍👩🏾`*, *Đấu vật `👩🏿‍🤼‍👩🏾`*, *Múa ba-lê `🧑🏻‍🩰`*) + **262 lá cờ** + **Unicode 18.0** ở hiện tại — đồng thời **vẫn còn trống tới `65.535 - 7.079 = 58.456` slot `CBDT`**, dư sức gánh **Unicode 19.0, 20.0+ trong hàng trăm năm tới**.
+   Bảng vector `COLRv1` nguyên bản của Microsoft được giữ nguyên **100%** (`3.487` vector gốc, thêm `0`), trong khi lớp bitmap `CBDT` độc lập chỉ sử dụng **`458` slot** (bản `PureHybrid`, tổng `65.352 / 65.535`) hoặc **`7.079` slot** (bản `FullHybrid`, tổng `65.527 / 65.535`) nhờ cơ chế tái chế slot (`recyclable_step1`). Giải pháp này hỗ trợ hàng nghìn chuỗi ZWJ đa người động, đầy đủ các lá cờ và chuẩn Unicode 18.0, đồng thời bảo toàn **`65.077` đến `58.456` slot `CBDT` trống** cho hàng trăm năm cập nhật Unicode tương lai.
+
+   ![Kiểm Chứng Ngân Sách Glyph OpenType & Bảng CBDT](assets/glyph_budget_proof.png)  
+   *Kiểm định nhị phân qua `fontTools` đối chiếu `seguiemj.ttf` gốc của Windows 11 với hai bản `PureHybrid` và `FullHybrid`.*
+
 3. **Bản Ultra HD 8 Mức Chuẩn Apple + Noto (`20 → 192px`):**  
    Công cụ `make_apple_multistrike.py` xóa sạch bảng `COLR/CPAL` và nội suy đa luồng từ bản gốc `192px` ra đủ **8 mức độ phân giải (`20, 32, 40, 48, 64, 96, 160, 192 px`)** — vượt qua giới hạn 7 mức của Apple Color Emoji để hiển thị sắc nét tuyệt đối trên màn hình 2K/4K.
 4. **Bí Quyết System Fallback Trên Honor MagicOS / Android (`FALLBACK_CHARS`):**  
