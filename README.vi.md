@@ -43,6 +43,11 @@ Kết hợp giữa vector **3D `COLRv1`** nguyên bản của Microsoft với **
 
 ---
 
+## 💡 Định Hướng Tương Lai & Ý Tưởng Cộng Đồng
+
+* **Kiến Trúc Lai Chéo Đa Bảng Xuyên Hệ Điều Hành (`COLRv1 + sbix + CBDT` Dùng Chung `GID`):**  
+  Vì động cơ này đã kết hợp thành công `COLRv1` gốc với `CBDT` qua cơ chế **dùng chung Glyph ID (`Shared GID`)** đồng thời có sẵn trình tạo bảng `sbix` đa độ phân giải (`make_apple_multistrike.py`), bước tiến kiến trúc tiếp theo là đóng gói **`COLRv1 + sbix + CBDT`** (hoặc **`sbix + CBDT`**) trong cùng một tệp `.ttf` duy nhất — giúp hiển thị nguyên bản trên cả **Windows 10/11** (`COLRv1`/`CBDT`), **Android** (`CBDT`) lẫn **macOS / iOS / Bộ phần mềm đồ họa Adobe** (`sbix`) mà không làm phình bảng `GID`. *(Rất hoan nghênh các thành viên cộng đồng có thiết bị macOS/iOS cùng tham gia thử nghiệm và đóng góp!)*
+
 ## 📦 4 Phiên Bản Phát Hành Tối Ưu
 
 | Phiên bản | Nền tảng mục tiêu | Thời gian build | Dung lượng | Kiến trúc kỹ thuật |
