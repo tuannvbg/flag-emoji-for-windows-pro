@@ -48,6 +48,11 @@ Combines native Windows 11 **3D `COLRv1`** vectors with **7,079+ crisp `CBDT/CBL
 
 ---
 
+## 💡 Future Roadmap & Community Ideas
+
+* **Cross-Table Multi-OS Hybrid (`COLRv1 + sbix + CBDT` Shared-GID Architecture):**  
+  Since this engine already pairs native `COLRv1` with `CBDT` via **Shared Glyph IDs (`GID`)** and builds multi-strike `sbix` tables (`make_apple_multistrike.py`), the next architectural leap is packing **`COLRv1 + sbix + CBDT`** (or **`sbix + CBDT`**) into a single universal `.ttf` file—delivering native rendering across **Windows 10/11** (`COLRv1`/`CBDT`), **Android** (`CBDT`), and **macOS / iOS / Adobe Creative Suite** (`sbix`) with zero GID bloat. *(Community contributors with macOS/iOS devices are welcome to test and collaborate!)*
+
 ## 📦 4 Optimized Release Editions
 
 | Edition | Target Platform | Build Time | Output Size | Technical Architecture |
