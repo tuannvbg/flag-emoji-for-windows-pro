@@ -1,7 +1,4 @@
 # 🚀 Flag Emoji for Windows Pro (`COLRv1` + `CBDT` Hybrid Engine)
-**🌐 Language / Ngôn ngữ / 语言 / Язык:**  
-🇺🇸 **English** | 🇻🇳 [Tiếng Việt](README.vi.md) | 🇨🇳 [中文 (Chinese)](README.zh.md) | 🇷🇺 [Русский (Russian)](README.ru.md)
-![262 Flags & Unicode 18.0 Showcase](assets/full_showcase.png)
 <div align="center">
   <p>
     <a href="https://github.com/tuannvbg/flag-emoji-for-windows-pro/releases">
@@ -18,6 +15,10 @@
     </a>
 </p>
 </div>
+**🌐 Language / Ngôn ngữ / 语言 / Язык:**  
+🇺🇸 **English** | 🇻🇳 [Tiếng Việt](README.vi.md) | 🇨🇳 [中文 (Chinese)](README.zh.md) | 🇷🇺 [Русский (Russian)](README.ru.md)
+![262 Flags & Unicode 18.0 Showcase](assets/full_showcase.png)
+
 
 > 🌐 **[Live Showcase (4 Languages)](https://tuannvbg.github.io/flag-emoji-for-windows-pro)** • 🔤 **Unicode 1.0 → 18.0** • 🪟 **Win11 Pure Hybrid (`13.59 MB`)** • 🖥️ **Ultra HD 8-Strike (`20→192px`)** • 📱 **Honor / Huawei `.hwt` Ready** • ✅ **Solves Issue #3**
 
