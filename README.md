@@ -16,7 +16,7 @@
 </p>
 </div>
 **🌐 Ngôn ngữ / Language / 语言 / Язык:**  
-🇺🇸 [English](README.md) | 🇻🇳 **Tiếng Việt** | 🇨🇳 [中文 (Chinese)](README.zh.md) | 🇷🇺 [Русский (Russian)](README.ru.md)
+🇺🇸 [English](README.md) | 🇻🇳 [Tiếng Việt (Vietnamese)](README.vi.md) | 🇨🇳 **中文 (Chinese)** | 🇷🇺 [Русский (Russian)](README.ru.md)
 
 ![262 Flags & Unicode 18.0 Showcase](assets/full_showcase.png)
 
