@@ -1,7 +1,7 @@
 # 🚀 Flag Emoji for Windows Pro (`COLRv1` + `CBDT` 混合表情引擎)
 
 **🌐 语言 / Language / Ngôn ngữ / Язык:**  
-🇺🇸 [English](README.md) | 🇻🇳 [Tiếng Việt](README.vi.md) | 🇨🇳 **中文 (Chinese)** | 🇷🇺 [Русский (Russian)](README.ru.md)
+🇺🇸 [English](README.md) | 🇻🇳 [Tiếng Việt (Vietnamese)](README.vi.md) | 🇨🇳 **中文 (Chinese)** | 🇷🇺 [Русский (Russian)](README.ru.md)
 
 ![262 Flags & Unicode 18.0 Showcase](assets/full_showcase.png)
 <div align="center">
