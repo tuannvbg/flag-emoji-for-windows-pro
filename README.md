@@ -42,6 +42,14 @@ Combines native Windows 11 **3D `COLRv1`** vectors with **7,079+ crisp `CBDT/CBL
 
    ![OpenType Glyph & CBDT Budget Verification](assets/glyph_budget_proof.png)  
    *Binary audit (`fontTools`) comparing stock Windows 11 `seguiemj.ttf` (`3,487` COLR vectors) against `PureHybrid` (`65,077` free CBDT slots) and `FullHybrid` (`58,456` free CBDT slots).*
+> **💡 Technical Note: Why `65,180 – 65,192 / 65,535` in `maxp` Does NOT Mean Running Out of Space for Unicode 19.0+?**
+>
+> At first glance, seeing `65,180+ / 65,535` glyphs in the `maxp` table leads many developers (and even top AI models!) to assume the font has only a few hundred slots left before hitting OpenType's 16-bit (`uint16`) ceiling. **In reality, over 58,456+ bitmap slots remain completely free!**
+>
+> * **The "Same Street Address, Different Floors" Analogy:** Imagine every `GlyphID` as a **house address** inside the font. Microsoft's stock `seguiemj.ttf` already registered over 61,000 addresses solely to store tiny internal vector sub-components (eyes, eyebrows, shading gradients) on the **Ground Floor (`COLRv1`)**. These sub-component addresses are *never* referenced directly by keyboard mappings (`cmap`) or ligature rules (`GSUB`).
+> * **Zero-Collision Slot Recycling:** Instead of building new houses at the end of the street (bloating `maxp` toward 65,535), our engine locks all active addresses (`protected_glyphs`: system glyphs, `cmap`, `GSUB` sequences, and `COLR` `BaseGlyph` entries) and **reuses the empty Upper Floor (`CBDT` bitmap)** of those safe `COLR` sub-component addresses.
+> * **100% Layer Independence:** Windows 11's `COLRv1` renderer only enters the Ground Floor to composite native vectors, while the `CBDT` bitmap renderer only visits the Upper Floor for flags and Unicode 18.0/19.0+ emojis—**never colliding or overwriting each other**.
+> * **Century-Scale Headroom:** Even if Unicode 19.0, 20.0, or 25.0 adds thousands of new emojis, the `maxp` address count stays virtually flat while utilizing **58,456+ free `CBDT` slots**.
 
 3. **Apple + Noto Ultra HD 8-Strike (`20 → 192px`):**  
    `make_apple_multistrike.py` strips `COLR/CPAL` and parallel-downscales a master `192px` font into **8 crisp PPEM strikes (`20, 32, 40, 48, 64, 96, 160, 192 px`)**—surpassing Apple Color Emoji's 7-strike ceiling for 2K/4K displays.
