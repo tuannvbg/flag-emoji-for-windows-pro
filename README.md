@@ -56,7 +56,7 @@ Combines native Windows 11 **3D `COLRv1`** vectors with **7,079+ crisp `CBDT/CBL
 4. **MagicOS / Android System Fallback Mastery (`FALLBACK_CHARS`):**  
    Syncs `VS16` (`U+FE0F`) into **`cmap` Format 14 (UVS)** for mobile keyboards while stripping text arrows (`→`, `➔`, `➜`, `⇒`) and dashes (`—`, `–`, `―`) from `cmap`—triggering Android's native system font fallback so chat punctuation never renders blank.
 
-> **100% Solves [Chasmical/flag-emojis-for-windows#3](https://github.com):** Full HarfBuzz + Skia rasterization of every dynamic multi-skin-tone ZWJ sequence in Windows 11!
+> **100% Solves [Chasmical/flag-emojis-for-windows#3](https://github.com/Chasmical/flag-emojis-for-windows/issues/3):** Full HarfBuzz + Skia rasterization of every dynamic multi-skin-tone ZWJ sequence in Windows 11!
 
 
 ---
