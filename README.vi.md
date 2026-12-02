@@ -43,7 +43,7 @@ Kết hợp giữa vector **3D `COLRv1`** nguyên bản của Microsoft với **
 4. **Bí Quyết System Fallback Trên Honor MagicOS / Android (`FALLBACK_CHARS`):**  
    Đồng bộ `VS16` (`U+FE0F`) vào bảng **`cmap` Format 14 (UVS)** giúp bàn phím di động không bị thiếu icon, đồng thời gỡ bỏ các mũi tên văn bản (`→`, `➔`, `➜`, `⇒`) và dấu gạch ngang (`—`, `–`, `―`) khỏi `cmap` — kích hoạt cơ chế fallback tự nhiên của Android giúp dấu câu trong tin nhắn không bao giờ bị biến thành khoảng trắng.
 
-> **Giải quyết 100% [Chasmical/flag-emojis-for-windows#3](https://github.com):** Định hình qua HarfBuzz và render bằng Skia trọn vẹn mọi chuỗi ZWJ đa tông da của Windows 11!
+> **Giải quyết 100% [Chasmical/flag-emojis-for-windows#3](https://github.com/Chasmical/flag-emojis-for-windows/issues/3):** Định hình qua HarfBuzz và render bằng Skia trọn vẹn mọi chuỗi ZWJ đa tông da của Windows 11!
 
 ---
 
