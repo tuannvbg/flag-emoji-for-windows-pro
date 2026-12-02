@@ -29,7 +29,7 @@
 **The Ultimate All-in-One Emoji Engine for Windows 11, Windows 10 & Android / Honor MagicOS.**  
 Combines native Windows 11 **3D `COLRv1`** vectors with **7,079+ crisp `CBDT/CBLC` bitmaps**, **all 262 country & subdivision flags**, **3,136 native multi-skin-tone ZWJ sequences**, and **full Unicode 17.0 & 18.0** support in a clean, modular binary pipeline.
 
-👉 **[Explore the 4-Language Interactive Showcase & Debug Gallery](https://github.io)**
+👉 **[Explore the 4-Language Interactive Showcase & Debug Gallery](https://tuannvbg.github.io/flag-emoji-for-windows-pro)**
 
 ---
 
