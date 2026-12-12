@@ -13,10 +13,12 @@
 
 ### 🔍 `v1.0` 与 `v2.0` 视觉横向对比（Chromium / Vivaldi 实测）
 
+
 | 版本 | 行内字距与防裁切审计 (`Vivaldi / Chrome`) | `audit_typographic_metrics.py` 审计结果 |
 | :---: | :---: | :--- |
-| **`v1.0.0`（修复前）** | ![v1.0 vs v2.0 QA](assets/v1_vs_v2_qa.png)<br>*第 #2 列 (`v1.0`) 复用的 `COLR` 槽位保留了旧 `hmtx` 宽度，导致右侧字母紧贴国旗 (`A🇻🇳B`) 且高度略有偏差。* | ⚠️ `New Flags hmtx (2812): DIFF (262)` |
-| **`v2.0.0`（修复后）** | ![v1.0 vs v2.0 QA](assets/v1_vs_v2_qa.png)<br>*第 #3 列 (`v2.0`) 全部 262 面国旗与新序列锁定 `advanceWidth = 2812`、`lsb = 0` 及 `BearingY <= sTypoAscender` (`14px → 72px`)。* | 🎉 **`PASS 100%`（全部 4 项审计通过）** |
+| **`v1.0.0`（修复前）** | ![v1.0 Before QA](assets/v1_before_qa.png)<br>*`v1.0` (`seguiemj_pc_3d_final.ttf`)：复用的 `COLR` 槽位保留了旧 `hmtx` 宽度，导致右侧字母紧贴国旗 (`A🇻🇳B`) 且高度略有偏差。* | ⚠️ `New Flags hmtx (2812): DIFF (262)` |
+| **`v2.0.0`（修复后）** | ![v1.0 vs v2.0 QA](assets/v1_vs_v2_qa.png)<br>*`v2.0` (`seguiemj_pc_3d_v2.ttf`，第 #3 列)：全部 262 面国旗与新序列锁定 `advanceWidth = 2812`、`lsb = 0` 及 `BearingY <= sTypoAscender` (`14px → 72px`)。* | 🎉 **`PASS 100%`（全部 4 项审计通过）** |
+
 
 ---
 
