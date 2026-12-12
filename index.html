@@ -193,6 +193,13 @@
       </div>
     </div>
   </section>
+ <section>
+   <h2 data-i18n="v2_sec">🆕 v2.0.0 Typographic Precision (PASS 100%)</h2>
+   <div class="gallery-grid">
+     <div class="shot"><img src="assets/v1_vs_v2_qa.png" alt="v1 vs v2 QA"/><div class="shot-cap"><strong data-i18n="v2_qa_t">Chromium Inline Spacing &amp; Anti-Clipping</strong><span data-i18n="v2_qa_d">Locked hmtx (2812) &amp; BearingY across 14px–72px.</span></div></div>
+     <div class="shot"><img src="assets/glyph_budget_proof_v2.png" alt="v2 Glyph Budget"/><div class="shot-cap"><strong data-i18n="v2_gid_t">64,895 / 65,535 GIDs (+12 GIDs)</strong><span>PureHybrid 13.64 MB &amp; FullHybrid 65,192 GIDs — PASS 100%.</span></div></div>
+   </div>
+ </section>
 
   <section>
     <h2 data-i18n="sec_editions">📦 4 Optimized Release Editions</h2>
@@ -272,18 +279,20 @@
   </section>
 
   <section>
-    <h2 data-i18n="sec_cli">⚡ Quick Build Commands</h2>
-    <div class="card">
-      <strong data-i18n="cli_pc">Windows 11 Pure Hybrid (~60s build, 13.59 MB):</strong>
-      <pre>python colr2cbdt_3d_skia.py seguiemj.ttf seguiemj_pc_base.ttf --pc-hybrid
-python add_emoji_smart_cbdt_pro.py seguiemj_pc_base.ttf NotoColorEmoji.ttf Twemoji.Mozilla_cbdt.ttf seguiemj_win11_hybrid.ttf</pre>
-      <br />
-      <strong data-i18n="cli_mob">Full 3D Pack + Honor / Huawei .hwt Theme:</strong>
-      <pre>python colr2cbdt_3d_skia.py seguiemj.ttf seguiemj_3d_pro.ttf
-python add_emoji_smart_cbdt_pro.py seguiemj_3d_pro.ttf NotoColorEmoji.ttf Twemoji.Mozilla_cbdt.ttf seguiemj_3d_pro_final.ttf
-python merge_emoji_into_honor_font_pro.py template.hwt seguiemj_3d_pro_final.ttf Win11_3D_Honor.hwt</pre>
-    </div>
-  </section>
+  <h2 data-i18n="sec_cli">⚡ v2.0.0 Build &amp; Audit Commands</h2>
+  <div class="card">
+    <strong data-i18n="cli_pc">1. Build PureHybrid v2.0 (13.64 MB) &amp; Run PASS 100% Audit:</strong>
+    <pre>python colr2cbdt_3d_skia.py seguiemj.ttf seguiemj_pc_base_v2.ttf --pc-hybrid
+python add_emoji_smart_cbdt_pro.py seguiemj_pc_base_v2.ttf NotoColorEmoji.ttf Twemoji.Mozilla_cbdt.ttf seguiemj_pc_3d_v2.ttf
+python audit_typographic_metrics.py seguiemj.ttf seguiemj_pc_3d_v2.ttf --lang en</pre>
+<br /><strong data-i18n="cli_mob">2. Build FullHybrid v2.0 (41.01 MB) &amp; Zero-Reboot Browser QA:</strong>
+<pre>python colr2cbdt_3d_skia.py seguiemj.ttf seguiemj_full_base_v2.ttf
+python add_emoji_smart_cbdt_pro.py seguiemj_full_base_v2.ttf NotoColorEmoji.ttf Twemoji.Mozilla_cbdt.ttf seguiemj_full_3d_v2.ttf
+python build_vivaldi_qa.py seguiemj.ttf seguiemj_pc_base_v2.ttf seguiemj_pc_3d_v2.ttf</pre>
+
+  </div>
+</section>
+
 </div>
 <div id="lightbox" class="lightbox" onclick="closeLightbox()">
   <span class="lightbox-close" title="Close (ESC)">&times;</span>
@@ -328,6 +337,13 @@ const I18N = {
     sec_cli: "⚡ Quick Build Commands",
     cli_pc: "Windows 11 Pure Hybrid (~60s build, 13.59 MB):",
     cli_mob: "Full 3D Pack + Honor / Huawei .hwt Theme:",
+	v2_sec: "🆕 v2.0.0 Typographic Precision (PASS 100%)",
+	v2_qa_t: "Chromium Inline Spacing & Anti-Clipping",
+	v2_qa_d: "Locked hmtx (2812) & BearingY across 14px–72px (0% clipped).",
+	v2_gid_t: "64,895 / 65,535 GIDs (+12 GIDs)",	
+	sec_cli: "⚡ v2.0.0 Build & Audit Commands",
+	cli_pc: "1. Build PureHybrid v2.0 (13.64 MB) & Run PASS 100% Audit:",
+	cli_mob: "2. Build FullHybrid v2.0 (41.01 MB) & Zero-Reboot Browser QA:",	
     footer_txt: "Powered by FontTools (Just van Rossum), Skia, HarfBuzz (Behdad Esfahbod), pngquant (Kornel Lesiński) & Pillow."
   },
   vi: {
@@ -361,6 +377,13 @@ const I18N = {
     sec_cli: "⚡ Lệnh Build Nhanh",
     cli_pc: "Bản Windows 11 Pure Hybrid (~60 giây, 13.59 MB):",
     cli_mob: "Bản Full 3D & Theme Honor / Huawei .hwt:",
+	v2_sec: "🆕 v2.0.0 Chuẩn Hóa Typographic Precision (PASS 100%)",
+	v2_qa_t: "Khóa Khoảng Cách Chữ & Chống Cắt Ngọn Chromium",
+	v2_qa_d: "Chuẩn hóa hmtx (2812) & BearingY từ 14px đến 72px (0% cắt ngọn).",
+	v2_gid_t: "64.895 / 65.535 GID (Chỉ +12 GID)",	
+	sec_cli: "⚡ Lệnh Đóng Gói & Kiểm Định v2.0.0",
+	cli_pc: "1. Tạo Bản PureHybrid v2.0 (13.64 MB) & Kiểm Định PASS 100%:",
+	cli_mob: "2. Tạo Bản FullHybrid v2.0 (41.01 MB) & Đối Chiếu Trình Duyệt:",	
     footer_txt: "Phát triển dựa trên FontTools (Just van Rossum), Skia, HarfBuzz (Behdad Esfahbod), pngquant (Kornel Lesiński) & Pillow."
   },
   zh: {
@@ -394,6 +417,13 @@ const I18N = {
     sec_cli: "⚡ 快速构建命令",
     cli_pc: "Windows 11 纯净混合版 (约 60 秒构建，13.59 MB)：",
     cli_mob: "完整 3D 版与荣耀/华为 .hwt 主题：",
+	v2_sec: "🆕 v2.0.0 排版精确版 (PASS 100%)",
+	v2_qa_t: "Chromium 行内字距与防裁切验证",
+	v2_qa_d: "锁定 hmtx (2812) 与 BearingY（14px–72px 零裁切）。",
+	v2_gid_t: "64,895 / 65,535 字形（仅 +12 GID）",	
+	sec_cli: "⚡ v2.0.0 构建与审计命令",
+	cli_pc: "1. 构建 PureHybrid v2.0 (13.64 MB) 并运行 PASS 100% 审计：",
+	cli_mob: "2. 构建 FullHybrid v2.0 (41.01 MB) 与免重启浏览器对比：",	
     footer_txt: "技术支持：FontTools (Just van Rossum)、Skia、HarfBuzz (Behdad Esfahbod)、pngquant (Kornel Lesiński) 与 Pillow。"
   },
   ru: {
@@ -427,6 +457,13 @@ const I18N = {
     sec_cli: "⚡ Быстрые команды сборки",
     cli_pc: "Windows 11 Pure Hybrid (~60 сек, 13.59 МБ):",
     cli_mob: "Полный 3D-пакет и тема Honor / Huawei .hwt:",
+	v2_sec: "🆕 v2.0.0 Типографическая точность (PASS 100%)",
+	v2_qa_t: "Межбуквенные интервалы и защита от обрезки",
+	v2_qa_d: "Фиксация hmtx (2812) и BearingY для 14px–72px (0% обрезки).",
+	v2_gid_t: "64,895 / 65,535 глифов (всего +12 GID)",	
+	sec_cli: "⚡ Команды сборки и аудита v2.0.0",
+	cli_pc: "1. Сборка PureHybrid v2.0 (13.64 МБ) и аудит PASS 100%:",
+	cli_mob: "2. Сборка FullHybrid v2.0 (41.01 МБ) и тест в браузере:",	
     footer_txt: "Создано с помощью FontTools (Just van Rossum), Skia, HarfBuzz (Behdad Esfahbod), pngquant (Kornel Lesiński) и Pillow."
   }
 };
