@@ -56,6 +56,9 @@ Chạy lại 3 bước để hoàn thiện siêu phẩm 3D:
     1. python colr2cbdt_3d_skia.py seguiemj.ttf seguiemj_3d.ttf (Xuất chuẩn màu vàng 3D tròn trịa, không cắt viền).
     2. python add_emoji_smart_cbdt.py seguiemj_3d.ttf NotoColorEmoji.ttf Twemoji.Mozilla_cbdt.ttf seguiemj_3d_final.ttf
     3. python merge_emoji_into_honor_font.py template.hwt seguiemj_3d_final.ttf Win11_3D_Honor.hwt
+Idea & Debug : tuannvbg (Bắc Ninh, Vietnam)
+Code by      : Google Gemini
+Date         : 2026-12-12
 """
 import sys
 import io
@@ -69,7 +72,9 @@ import subprocess
 import urllib.request
 import zipfile
 import importlib.util
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor, as_completed
+import hashlib
+import json
 
 # [EN] Force UTF-8 console output on Windows CMD/PowerShell for flags & Unicode
 # [VI] Ép chuẩn xuất UTF-8 trên Windows CMD/PowerShell để hiển thị cờ & tiếng Việt có dấu
@@ -135,13 +140,24 @@ LANG_PACK = {
         "info_in": "[*] Source Font : {path} (Mode: {mode})",
         "info_out": "[*] Output Font : {path}",
         "info_comp": "[*] Compression : {engine}",
-        "info_total": "[*] Total Glyphs: {count} | Resolution: {ppem}x{ppem} px",
+        "info_total": "[*] Total Glyphs: {count} | Resolution: {ppem}x{ppem} px (Supersample x2 → {ss}px)",
+        "info_ss": "[*] Supersampling x2 + dynamic padding enabled for smoother edges & no shadow crop.",
         "info_families": "[+] Rendered {count} native Win11 3D ZWJ family sequences via HarfBuzz+Skia into CBDT.",
-        "prog_render": "    Rendering {mode} via Skia: {done}/{total} ({pct}%)",
+        "prog_render": "    [{bar}] {mode} {done}/{total} ({pct}%) | ETA {eta}",
         "prog_compress": "[*] Compressing {count} PNG bitmaps in parallel...",
+        "prog_families": "    [{bar}] ZWJ families {done}/{total} ({pct}%) | ETA {eta}",
+        "compress_done": "[✓] Compressed {count} PNG images in {sec:.1f}s!",
+        "prog_compress_label": "Compressing PNG",
+        "time_remaining": "Remaining",
         "info_vs16": "[+] Synced {count} VS16 (U+FE0F) variants to cmap (Mobile & Keyboard fix).",
         "done_msg": "[SUCCESS] Completed in {sec:.2f}s! Saved: {path} ({mb:.2f} MB)",
         "next_action": "\nWhat would you like to do next?\n  [1] Return to main menu (Convert another font)\n  [0] Exit program\nYour choice [1/0]: ",
+        "zwj_start":      "    [ℹ️] Processing ZWJ family sequences...",
+        "zwj_render":     "    [🎨] Rendering {total} ZWJ sequences at {ppem}px...",
+        "zwj_cache_hit":  "    [⚡] Loading from ZWJ cache — skipping render!",
+        "zwj_render_prog":"    [🔄] Processed {done}/{total} — {speed:.1f} seq/s — {rem:.0f}s remaining...",
+        "zwj_cache_prog": "    [⚡] Cache hit: {done}/{total} — {speed:.1f} seq/s",
+        "zwj_done":       "    [✓] Completed {total} ZWJ sequences in {elapsed:.1f}s!",        
         "bye": "Goodbye! Happy font building!",
     },
     "vi": {
@@ -163,13 +179,24 @@ LANG_PACK = {
         "info_in": "[*] Font nguồn  : {path} (Chế độ: {mode})",
         "info_out": "[*] Font đích   : {path}",
         "info_comp": "[*] Bộ nén PNG  : {engine}",
-        "info_total": "[*] Tổng emoji  : {count} glyphs | Kích thước: {ppem}x{ppem} px",
-        "info_families": "[+] Rendered {count} native Win11 3D ZWJ family sequences via HarfBuzz+Skia into CBDT.",
-        "prog_render": "    Tiến độ render {mode} bằng Skia: {done}/{total} ({pct}%)",
+        "info_total": "[*] Tổng emoji  : {count} glyphs | Kích thước: {ppem}x{ppem} px (Supersample x2 → {ss}px)",
+        "info_ss": "[*] Đã bật Supersampling x2 + padding động → cạnh mượt, không cắt bóng 3D.",
+        "info_families": "[+] Đã render {count} chuỗi ZWJ gia đình 3D Win11 qua HarfBuzz+Skia vào CBDT.",
+        "prog_render": "    [{bar}] {mode} {done}/{total} ({pct}%) | Còn lại {eta}",
         "prog_compress": "[*] Đang nén đa luồng {count} ảnh PNG...",
+        "prog_families": "    [{bar}] Chuỗi ZWJ {done}/{total} ({pct}%) | Còn lại {eta}",
+        "compress_done": "[✓] Hoàn tất nén {count} ảnh PNG trong {sec:.1f} giây!",
+        "prog_compress_label": "Nén PNG",
+        "time_remaining": "Còn lại",
         "info_vs16": "[+] Đã đồng bộ {count} biến thể VS16 (U+FE0F) vào cmap (Sửa lỗi bàn phím di động).",
         "done_msg": "[THÀNH CÔNG] Hoàn tất trong {sec:.2f} giây! Đã lưu: {path} ({mb:.2f} MB)",
         "next_action": "\nBạn muốn làm gì tiếp theo?\n  [1] Quay lại menu chính để chuyển đổi tiếp\n  [0] Thoát chương trình\nLựa chọn của bạn [1/0]: ",
+        "zwj_start":      "    [ℹ️] Bắt đầu xử lý chuỗi ZWJ gia đình...",
+        "zwj_render":     "    [🎨] Bắt đầu vẽ {total} chuỗi ZWJ kích thước {ppem}px...",
+        "zwj_cache_hit":  "    [⚡] Đọc từ cache ZWJ — bỏ qua bước vẽ nặng!",
+        "zwj_render_prog":"    [🔄] Đã xử lý {done}/{total} — tốc độ: {speed:.1f} chuỗi/s — còn {rem:.0f}s...",
+        "zwj_cache_prog": "    [⚡] Đọc cache: {done}/{total} — {speed:.1f} chuỗi/s",
+        "zwj_done":       "    [✓] Hoàn thành {total} chuỗi ZWJ trong {elapsed:.1f}s!",        
         "bye": "Tạm biệt! Chúc bạn build font thành công!",
     },
     "zh": {
@@ -191,13 +218,24 @@ LANG_PACK = {
         "info_in": "[*] 源字体文件  : {path} (模式: {mode})",
         "info_out": "[*] 输出字体文件: {path}",
         "info_comp": "[*] PNG 压缩引擎: {engine}",
-        "info_total": "[*] 表情总数    : {count} glyphs | 分辨率: {ppem}x{ppem} px",
-        "info_families": "[+] Rendered {count} native Win11 3D ZWJ family sequences via HarfBuzz+Skia into CBDT.",
-        "prog_render": "    Skia {mode} 渲染进度: {done}/{total} ({pct}%)",
+        "info_total": "[*] 表情总数    : {count} glyphs | 分辨率: {ppem}x{ppem} px (超采样 x2 → {ss}px)",
+        "info_ss": "[*] 已启用超采样 x2 + 动态内边距 → 边缘更平滑，不裁切 3D 阴影。",
+        "info_families": "[+] 已通过 HarfBuzz+Skia 渲染 {count} 个 Win11 原生 3D ZWJ 家庭序列到 CBDT。",
+        "prog_render": "    [{bar}] {mode} {done}/{total} ({pct}%) | 剩余 {eta}",
         "prog_compress": "[*] 正在多线程压缩 {count} 张 PNG 位图...",
+        "prog_families": "    [{bar}] ZWJ 序列 {done}/{total} ({pct}%) | 剩余 {eta}",
+        "compress_done": "[✓] 已完成 {count} 张 PNG 图片压缩，用时 {sec:.1f} 秒！",
+        "prog_compress_label": "压缩PNG",
+        "time_remaining": "剩余",
         "info_vs16": "[+] 已同步 {count} 个 VS16 (U+FE0F) 变体至 cmap (修复手机端显示)。",
         "done_msg": "[成功] 转换完成，耗时 {sec:.2f} 秒！已保存: {path} ({mb:.2f} MB)",
         "next_action": "\n接下来您想做什么？\n  [1] 返回主菜单继续转换其他字体\n  [0] 退出程序\n请输入选项 [1/0]: ",
+        "zwj_start":      "    [ℹ️] 开始处理 ZWJ 组合序列...",
+        "zwj_render":     "    [🎨] 正在渲染 {total} 个 ZWJ 序列，尺寸 {ppem}px...",
+        "zwj_cache_hit":  "    [⚡] 读取 ZWJ 缓存 — 跳过渲染步骤！",
+        "zwj_render_prog":"    [🔄] 已处理 {done}/{total} — 速度: {speed:.1f} 个/秒 — 剩余 {rem:.0f}秒...",
+        "zwj_cache_prog": "    [⚡] 缓存读取: {done}/{total} — {speed:.1f} 个/秒",
+        "zwj_done":       "    [✓] {total} 个 ZWJ 序列完成，用时 {elapsed:.1f} 秒！",        
         "bye": "再见！祝您使用愉快！",
     },
     "ru": {
@@ -219,16 +257,62 @@ LANG_PACK = {
         "info_in": "[*] Исходный шрифт: {path} (Режим: {mode})",
         "info_out": "[*] Выходной шрифт: {path}",
         "info_comp": "[*] Сжатие PNG    : {engine}",
-        "info_total": "[*] Всего эмодзи  : {count} глифов | Размер: {ppem}x{ppem} px",
-        "info_families": "[+] Rendered {count} native Win11 3D ZWJ family sequences via HarfBuzz+Skia into CBDT.",
-        "prog_render": "    Рендеринг {mode} через Skia: {done}/{total} ({pct}%)",
+        "info_total": "[*] Всего эмодзи  : {count} глифов | Размер: {ppem}x{ppem} px (Supersample x2 → {ss}px)",
+        "info_ss": "[*] Включён supersampling x2 + динамический padding → гладкие края, тени не обрезаются.",
+        "info_families": "[+] Отрендерено {count} нативных 3D ZWJ-семейств Win11 через HarfBuzz+Skia в CBDT.",
+        "prog_render": "    [{bar}] {mode} {done}/{total} ({pct}%) | Осталось {eta}",
         "prog_compress": "[*] Многопоточное сжатие {count} изображений PNG...",
+        "prog_families": "    [{bar}] ZWJ-серии {done}/{total} ({pct}%) | Осталось {eta}",
+        "compress_done": "[✓] Сжато {count} PNG-изображений за {sec:.1f}с!",
+        "prog_compress_label": "Сжатие PNG",
+        "time_remaining": "Осталось",
         "info_vs16": "[+] Синхронизировано {count} вариантов VS16 (U+FE0F) в cmap (фикс для смартфонов).",
         "done_msg": "[ГОТОВО] Завершено за {sec:.2f} сек! Сохранено: {path} ({mb:.2f} МБ)",
         "next_action": "\nЧто вы хотите сделать дальше?\n  [1] Вернуться в главное меню (конвертировать еще)\n  [0] Выйти из программы\nВаш выбор [1/0]: ",
+        "zwj_start":      "    [ℹ️] Обработка ZWJ-последовательностей семейств...",
+        "zwj_render":     "    [🎨] Рендеринг {total} ZWJ-последовательностей, размер {ppem}px...",
+        "zwj_cache_hit":  "    [⚡] Загрузка из кэша ZWJ — рендер пропущен!",
+        "zwj_render_prog":"    [🔄] Обработано {done}/{total} — {speed:.1f} шт/с — осталось {rem:.0f}с...",
+        "zwj_cache_prog": "    [⚡] Из кэша: {done}/{total} — {speed:.1f} шт/с",
+        "zwj_done":       "    [✓] {total} ZWJ-последовательностей готовы за {elapsed:.1f}с!",        
         "bye": "До свидания! Удачи в сборке шрифтов!",
     },
 }
+
+
+# [EN] Progress bar with ETA (multi-language)
+# [VI] Thanh tiến trình + ước lượng thời gian còn lại (đa ngữ)
+def format_eta(seconds):
+    if seconds is None or seconds < 0:
+        return "..."
+    seconds = max(0, int(seconds))
+    if seconds < 60:
+        return f"{seconds}s"
+    m, s = divmod(seconds, 60)
+    if m < 60:
+        return f"{m}m{s:02d}s"
+    h, m = divmod(m, 60)
+    return f"{h}h{m:02d}m"
+
+
+def print_progress(done, total, start_time, txt, key="prog_render", mode=""):
+    """Print a single-line progress bar with percentage and ETA."""
+    if total <= 0:
+        total = 1
+    pct = min(100, done * 100 // total)
+    elapsed = time.time() - start_time
+    if done > 5:
+        eta = elapsed / done * (total - done)
+    else:
+        eta = None
+    bar_len = 22
+    filled = int(bar_len * done / total)
+    bar = "█" * filled + "░" * (bar_len - filled)
+    msg = txt.get(key, "    [{bar}] {done}/{total} ({pct}%) | ETA {eta}")
+    line = msg.format(bar=bar, mode=mode, done=done, total=total, pct=pct, eta=format_eta(eta))
+    print(f"\r{line}   ", end="", flush=True)
+    if done >= total:
+        print()
 
 
 # [EN] Locate or auto-download pngquant (Windows / Linux / Termux)
@@ -282,16 +366,49 @@ def ensure_pngquant_binary():
 PNGQUANT_BIN = ensure_pngquant_binary()
 
 
-# [EN] Compress RGBA PNG with pngquant or Pillow FASTOCTREE fallback
-# [VI] Nén ảnh PNG RGBA bằng pngquant hoặc dự phòng Pillow FASTOCTREE trên di động
-# [ZH] 使用 pngquant 或 Pillow FASTOCTREE 压缩 RGBA PNG 图像
-# [RU] Сжатие PNG RGBA через pngquant или резервный Pillow FASTOCTREE
-def compress_png(raw_bytes, quality=90):
+# [EN] Estimate image complexity (0.0 simple → 1.0 complex) for adaptive pngquant quality
+# [VI] Ước lượng độ phức tạp ảnh để chọn chất lượng nén phù hợp
+def estimate_png_complexity(raw_bytes):
+    try:
+        im = Image.open(io.BytesIO(raw_bytes)).convert("RGBA")
+        w, h = im.size
+        if w * h == 0:
+            return 0.3
+        # Sample to keep it fast
+        sample = im.resize((min(64, w), min(64, h)), Image.Resampling.BILINEAR)
+        try:
+            pixels = list(sample.get_flattened_data())
+        except AttributeError:
+            pixels = list(sample.getdata())
+        # Unique colors ratio
+        unique = len(set(pixels))
+        color_ratio = unique / max(1, len(pixels))
+        # Alpha variance (shadows / soft edges tend to raise this)
+        alphas = [p[3] for p in pixels]
+        alpha_std = (sum((a - sum(alphas)/len(alphas))**2 for a in alphas) / len(alphas)) ** 0.5 / 255.0
+        score = min(1.0, color_ratio * 0.65 + alpha_std * 0.55)
+        return score
+    except Exception:
+        return 0.5
+
+
+# [EN] Compress RGBA PNG with adaptive quality (complex glyphs keep higher quality)
+# [VI] Nén PNG thích ứng: emoji phức tạp (bóng, gradient) giữ chất lượng cao hơn
+# [ZH] 自适应 PNG 压缩：复杂表情保留更高质量
+# [RU] Адаптивное сжатие PNG: сложные эмодзи сохраняют более высокое качество
+def compress_png(raw_bytes, quality=90, adaptive=True):
+    q = quality
+    if adaptive and quality >= 60:
+        complexity = estimate_png_complexity(raw_bytes)
+        # complex (0.7+) → near full quality; simple (0.2) → can drop more
+        q = int(quality - (1.0 - complexity) * 28)
+        q = max(45, min(quality, q))
+
     if PNGQUANT_BIN:
-        q_min = max(40, quality - 15)
+        q_min = max(35, q - 18)
         try:
             proc = subprocess.run(
-                [PNGQUANT_BIN, "--quality", f"{q_min}-{quality}", "--speed", "1", "-"],
+                [PNGQUANT_BIN, "--quality", f"{q_min}-{q}", "--speed", "1", "-"],
                 input=raw_bytes,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -328,6 +445,44 @@ def group_consecutive_glyphs(items):
             curr = list((item,))
     groups.append(curr)
     return groups
+
+
+# [EN] Reuse existing CBDT bitmaps at matching ppem (skip re-render of good glyphs)
+# [VI] Tái sử dụng bitmap CBDT sẵn có cùng ppem → bỏ qua render lại glyph đã đẹp
+def load_reusable_cbdt(font, target_ppem):
+    """Return dict {glyphName: cbdt_bitmap_format_17} for strike closest to target_ppem."""
+    reused = {}
+    if "CBDT" not in font or "CBLC" not in font:
+        return reused
+    try:
+        cblc = font["CBLC"]
+        cbdt = font["CBDT"]
+        if not cblc.strikes or not cbdt.strikeData:
+            return reused
+        # Pick strike with ppem closest to target
+        best_strike = None
+        best_diff = 999
+        for i, strike in enumerate(cblc.strikes):
+            pp = getattr(strike.bitmapSizeTable, "ppemY", None) or getattr(strike.bitmapSizeTable, "ppemX", 0)
+            diff = abs(int(pp) - int(target_ppem))
+            if diff < best_diff:
+                best_diff = diff
+                best_strike = i
+        if best_strike is None or best_diff > 8:
+            return reused  # too far from requested size
+        strike_data = cbdt.strikeData[best_strike] if best_strike < len(cbdt.strikeData) else None
+        if not strike_data:
+            return reused
+        for gname, glyph in strike_data.items():
+            if glyph is None:
+                continue
+            # Only reuse if it has real image data
+            img = getattr(glyph, "imageData", None)
+            if img and len(img) > 32:
+                reused[gname] = glyph
+    except Exception:
+        pass
+    return reused
 
 
 # [EN] Sync VS16 (U+FE0F) variants from cmap Format 14 & GSUB into base cmap
@@ -514,22 +669,21 @@ def generate_unicode_family_sequences():
 # [VI] Định hình & render 100% chuỗi ZWJ 3D Win11 qua HarfBuzz + Skia (tự tái chế slot chống tràn)
 # [ZH] 通过 HarfBuzz + Skia 渲染全部 Win11 原生 3D ZWJ 组合序列（自动回收空闲字形槽位）
 # [RU] Рендеринг 100% 3D ZWJ-серий Win11 через HarfBuzz + Skia с переработкой слотов
-def render_native_win11_zwj_families(font, skia_input_path, sk_font, ppem, quality, txt):
+def render_native_win11_zwj_families(font, skia_input_path, sk_font, ppem, quality, supersample, mode, cache_dir, src_tag, txt):
     with open(skia_input_path, "rb") as f:
         hb_blob = hb.Blob(f.read())
     hb_face = hb.Face(hb_blob)
     hb_font = hb.Font(hb_face)
-
     upm = font["head"].unitsPerEm
+    hb_font.scale = (upm, upm)
+
     scale = ppem / float(upm)
-    ascender = int(round(font["hhea"].ascent * scale))
     cmap = font.getBestCmap() or {}
     order = list(font.getGlyphOrder())
     existing = set(order)
     glyf = font["glyf"]
     hmtx = font["hmtx"].metrics
 
-    # Khóa tăng trưởng tổng glyph ở 65180 (chừa 355 slot sạch cho Bước 2); phần vượt dùng lại mảnh COLR thừa
     max_step1_glyphs = 65180
     protected_step1 = {".notdef", ".null", "nonmarkingreturn", "space"} | set(cmap.values()) | collect_all_gsub_targets(font)
     colr_tbl = font["COLR"].table
@@ -541,21 +695,90 @@ def render_native_win11_zwj_families(font, skia_input_path, sk_font, ppem, quali
             protected_step1.add(rec.BaseGlyph)
     recyclable_step1 = [gn for gn in order if gn not in protected_step1]
 
-    pad = int(ppem * 0.45)
-    canvas_w = int(ppem * 2.2) + pad * 2
-    canvas_h = int(ppem * 1.8) + pad * 2
-    baseline_y = pad + ascender
+    ss_ppem = ppem * 2
+    typeface = skia.Typeface.MakeFromFile(skia_input_path)
+    sk_font_ss = skia.Font(typeface, float(ss_ppem)) if typeface else sk_font
+    sk_font_ss.setEdging(skia.Font.Edging.kAntiAlias)
+    scale_ss = ss_ppem / float(upm)
+    ascender_ss = int(round(font["hhea"].ascent * scale_ss))
+    pad_ss = int(ss_ppem * 0.50)
+    canvas_w = int(ss_ppem * 2.4) + pad_ss * 2
+    canvas_h = int(ss_ppem * 2.0) + pad_ss * 2
+    baseline_y_ss = pad_ss + ascender_ss
+    dyn_pad = max(5, int(round(ppem * 0.055)))
+
     img_info = skia.ImageInfo.Make(
         canvas_w, canvas_h, skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kUnpremul_AlphaType
     )
 
+    all_seqs = [s for s in generate_unicode_family_sequences() if all(cp in cmap for cp in s)]
+    total_fam = len(all_seqs)
     raw_fam_tasks = []
     fam_rules = []
     fam_idx = 0
+    t_fam = time.time()
+    done_fam = 0
 
-    for seq_cps in generate_unicode_family_sequences():
-        if any(cp not in cmap for cp in seq_cps):
-            continue
+    # ✅ Thêm thông báo bắt đầu — dùng khóa mới trong LANG_PACK
+    if "zwj_start" in txt:
+        print(txt["zwj_start"])
+
+    for seq_cps in all_seqs:
+        done_fam += 1
+
+        # ✅ KIỂM TRA CACHE — mỗi chuỗi, KHÔNG phụ thuộc vào thanh tiến trình
+        cached = zwj_cache_get(cache_dir, seq_cps, ppem, supersample, mode=mode, src_tag=src_tag)
+        if cached is not None:
+            w, h, bx, by, adv_px, png_bytes = cached
+            fam_idx += 1
+            if len(order) >= max_step1_glyphs and recyclable_step1:
+                fam_gname = recyclable_step1.pop()
+            else:
+                fam_gname = f"w11_fam_{fam_idx:03d}"
+                while fam_gname in existing:
+                    fam_idx += 1
+                    fam_gname = f"w11_fam_{fam_idx:03d}"
+                existing.add(fam_gname)
+                order.append(fam_gname)
+
+            g = Glyph()
+            g.numberOfContours = 0
+            g.xMin = g.yMin = g.xMax = g.yMax = 0
+            glyf[fam_gname] = g
+            man_gname = cmap.get(0x1F468) or cmap.get(0x1F9D1) or next(iter(cmap.values()), None)
+            ref_w, _ = hmtx.get(man_gname, (upm, 0)) if man_gname else (upm, 0)
+            hmtx[fam_gname] = (ref_w, 0)
+            raw_fam_tasks.append((fam_gname, w, h, bx, by, adv_px, png_bytes))
+
+            g_seq = [cmap[cp] for cp in seq_cps]
+            fam_rules.append((next(iter(g_seq)), g_seq[1:], fam_gname))
+
+            # ✅ Thông báo cache hit lần đầu
+            if done_fam == 1 and "zwj_cache_hit" in txt:
+                print(txt["zwj_cache_hit"])
+
+            # ✅ Thanh tiến trình + thông báo tiến độ cache
+            if done_fam % 500 == 0 or done_fam == total_fam or done_fam == 1:
+                print_progress(done_fam, total_fam, t_fam, txt, key="prog_families", mode="ZWJ")
+                if done_fam > 1 and "zwj_cache_prog" in txt:
+                    elapsed = time.time() - t_fam
+                    speed = done_fam / elapsed if elapsed > 0 else 0
+                    print(txt["zwj_cache_prog"].format(done=done_fam, total=total_fam, speed=speed))
+
+            continue  # Bỏ qua vẽ
+        # ✅ === KẾT THÚC KIỂM TRA CACHE ===
+
+        # === Phần vẽ mới (chỉ chạy khi KHÔNG có cache) ===
+        if done_fam == 1 and "zwj_render" in txt:
+            print(txt["zwj_render"].format(total=total_fam, ppem=ppem))
+
+        if done_fam % 500 == 0 or done_fam == total_fam or done_fam == 1:
+            print_progress(done_fam, total_fam, t_fam, txt, key="prog_families", mode="ZWJ")
+            if done_fam > 1 and "zwj_render_prog" in txt:
+                elapsed = time.time() - t_fam
+                speed = done_fam / elapsed if elapsed > 0 else 0
+                remaining = (total_fam - done_fam) / speed if speed > 0 else 0
+                print(txt["zwj_render_prog"].format(done=done_fam, total=total_fam, speed=speed, rem=remaining))
 
         seq_str = "".join(chr(cp) for cp in seq_cps)
         buf = hb.Buffer()
@@ -576,10 +799,10 @@ def render_native_win11_zwj_families(font, skia_input_path, sk_font, ppem, quali
         cur_x = 0.0
         for info, pos in zip(infos, positions):
             gid = info.codepoint
-            gx = float(pad) + (cur_x + pos.x_offset) * scale
-            gy = float(baseline_y) - pos.y_offset * scale
+            gx = float(pad_ss) + (cur_x + pos.x_offset) * scale_ss
+            gy = float(baseline_y_ss) - pos.y_offset * scale_ss
             blob = skia.TextBlob.MakeFromText(
-                bytes([gid & 0xFF, (gid >> 8) & 0xFF]), sk_font, skia.TextEncoding.kGlyphID
+                bytes([gid & 0xFF, (gid >> 8) & 0xFF]), sk_font_ss, skia.TextEncoding.kGlyphID
             )
             if blob is not None:
                 canvas.drawTextBlob(blob, gx, gy, paint)
@@ -591,16 +814,23 @@ def render_native_win11_zwj_families(font, skia_input_path, sk_font, ppem, quali
             continue
 
         x0, y0, x1, y1 = bbox
-        cropped = pil_img.crop(bbox)
-        w, h = cropped.size
-        bx = x0 - pad
-        by = baseline_y - y0
+        x0 = max(0, x0 - dyn_pad * 2)
+        y0 = max(0, y0 - dyn_pad * 2)
+        x1 = min(canvas_w, x1 + dyn_pad * 2)
+        y1 = min(canvas_h, y1 + dyn_pad * 2)
+        cropped_ss = pil_img.crop((x0, y0, x1, y1))
+        w_ss, h_ss = cropped_ss.size
 
-        if w > MAX_BYTE or h > MAX_BYTE:
-            s = min(MAX_BYTE / w, MAX_BYTE / h)
-            w, h = max(1, int(w * s)), max(1, int(h * s))
-            cropped = cropped.resize((w, h), Image.Resampling.LANCZOS)
-            bx, by = int(bx * s), int(by * s)
+        target_w = max(1, int(round(w_ss / 2.0)))
+        target_h = max(1, int(round(h_ss / 2.0)))
+        if target_w > MAX_BYTE or target_h > MAX_BYTE:
+            s = min(MAX_BYTE / target_w, MAX_BYTE / target_h)
+            target_w = max(1, int(target_w * s))
+            target_h = max(1, int(target_h * s))
+        cropped = cropped_ss.resize((target_w, target_h), Image.Resampling.LANCZOS)
+        w, h = cropped.size
+        bx = int(round((x0 - pad_ss) / 2.0))
+        by = int(round((baseline_y_ss - y0) / 2.0))
 
         fam_idx += 1
         if len(order) >= max_step1_glyphs and recyclable_step1:
@@ -618,16 +848,24 @@ def render_native_win11_zwj_families(font, skia_input_path, sk_font, ppem, quali
         g.xMin = g.yMin = g.xMax = g.yMax = 0
         glyf[fam_gname] = g
 
-        ref_w, _ = hmtx.get(cmap[0x1F468], (upm, 0))
+        man_gname = cmap.get(0x1F468) or cmap.get(0x1F9D1) or next(iter(cmap.values()), None)
+        ref_w, _ = hmtx.get(man_gname, (upm, 0)) if man_gname else (upm, 0)
         hmtx[fam_gname] = (ref_w, 0)
         adv_px = max(1, min(MAX_BYTE, int(round(ref_w * scale))))
 
         png_buf = io.BytesIO()
         cropped.save(png_buf, format="PNG", optimize=True)
-        raw_fam_tasks.append((fam_gname, w, h, bx, by, adv_px, png_buf.getvalue()))
+        png_bytes = png_buf.getvalue()
+        zwj_cache_put(cache_dir, seq_cps, ppem, supersample, w, h, bx, by, adv_px, png_bytes, mode=mode, src_tag=src_tag)
+        raw_fam_tasks.append((fam_gname, w, h, bx, by, adv_px, png_bytes))
 
         g_seq = [cmap[cp] for cp in seq_cps]
         fam_rules.append((next(iter(g_seq)), g_seq[1:], fam_gname))
+
+    # ✅ Thông báo hoàn thành
+    elapsed_total = time.time() - t_fam
+    if "zwj_done" in txt:
+        print(txt["zwj_done"].format(total=total_fam, elapsed=elapsed_total))
 
     if not raw_fam_tasks:
         return {}, []
@@ -640,7 +878,7 @@ def render_native_win11_zwj_families(font, skia_input_path, sk_font, ppem, quali
     compressed_fam = {}
     with ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
         futs = {ex.submit(compress_png, item[6], quality): item[0] for item in raw_fam_tasks}
-        for fut in futs:
+        for fut in as_completed(futs):
             compressed_fam[futs[fut]] = fut.result()
 
     fam_cbdt_dict = {}
@@ -686,11 +924,182 @@ def render_native_win11_zwj_families(font, skia_input_path, sk_font, ppem, quali
     return fam_cbdt_dict, fam_valid_pairs
 
 
+
 # [EN] Main conversion routine (Skia Rasterization + Parallel PNG Compression)
 # [VI] Hàm chuyển đổi chính (Render Skia + Nén PNG đa luồng)
 # [ZH] 核心转换流程 (Skia 栅格化渲染 + 多线程 PNG 压缩)
 # [RU] Основная функция конвертации (Рендеринг Skia + Многопоточное сжатие PNG)
-def render_colrv1_to_cbdt(input_ttf, output_ttf, ppem=109, quality=90, mode="3d", strip_colr=False, lang="en", pc_hybrid=False):
+# ---------------------------------------------------------------------------
+# Disk cache + single-glyph render worker (for ProcessPool)
+# ---------------------------------------------------------------------------
+CACHE_VERSION = "v46_ss2_zwj"  # ⚠️ Đổi phiên bản cache — tránh xung đột dữ liệu cũ
+
+
+# ============================================================================
+# Cache cho glyph đơn (giữ nguyên)
+# ============================================================================
+def _cache_key(gname, ppem, supersample, mode="3d", src_tag=""):
+    raw = f"{CACHE_VERSION}|{src_tag}|{mode}|{gname}|{ppem}|ss{2 if supersample else 1}"
+    return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:20]
+
+
+def cache_get(cache_dir, gname, ppem, supersample, mode="3d", src_tag=""):
+    if not cache_dir:
+        return None
+    key = _cache_key(gname, ppem, supersample, mode=mode, src_tag=src_tag)
+    meta_path = os.path.join(cache_dir, key + ".json")
+    png_path = os.path.join(cache_dir, key + ".png")
+    if not (os.path.isfile(meta_path) and os.path.isfile(png_path)):
+        return None
+    try:
+        with open(meta_path, "r", encoding="utf-8") as f:
+            meta = json.load(f)
+        with open(png_path, "rb") as f:
+            png = f.read()
+        return meta["w"], meta["h"], meta["bx"], meta["by"], meta["adv"], png
+    except Exception:
+        return None
+
+
+def cache_put(cache_dir, gname, ppem, supersample, w, h, bx, by, adv, png_bytes, mode="3d", src_tag=""):
+    if not cache_dir:
+        return
+    try:
+        os.makedirs(cache_dir, exist_ok=True)
+        key = _cache_key(gname, ppem, supersample, mode=mode, src_tag=src_tag)
+        with open(os.path.join(cache_dir, key + ".json"), "w", encoding="utf-8") as f:
+            json.dump({"gname": gname, "mode": mode, "w": w, "h": h, "bx": bx, "by": by, "adv": adv}, f)
+        with open(os.path.join(cache_dir, key + ".png"), "wb") as f:
+            f.write(png_bytes)
+    except Exception:
+        pass
+
+
+# ============================================================================
+# ✅ MỚI: Cache cho ZWJ sequences — bỏ qua vẽ lại từ lần thứ 2
+# ============================================================================
+def _zwj_cache_key(seq_cps, ppem, supersample, mode="3d", src_tag=""):
+    seq_str = ",".join(f"{cp:04X}" for cp in seq_cps)
+    raw = f"{CACHE_VERSION}|ZWJ|{src_tag}|{mode}|{seq_str}|ppem{ppem}|ss{2 if supersample else 1}"
+    return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:20]
+
+
+def zwj_cache_get(cache_dir, seq_cps, ppem, supersample, mode="3d", src_tag=""):
+    if not cache_dir:
+        return None
+    key = _zwj_cache_key(seq_cps, ppem, supersample, mode=mode, src_tag=src_tag)
+    meta_path = os.path.join(cache_dir, f"zwj_{key}.json")
+    png_path = os.path.join(cache_dir, f"zwj_{key}.png")
+    if not (os.path.isfile(meta_path) and os.path.isfile(png_path)):
+        return None
+    try:
+        with open(meta_path, "r", encoding="utf-8") as f:
+            meta = json.load(f)
+        with open(png_path, "rb") as f:
+            png = f.read()
+        return meta["w"], meta["h"], meta["bx"], meta["by"], meta["adv_px"], png
+    except Exception:
+        return None
+
+
+def zwj_cache_put(cache_dir, seq_cps, ppem, supersample, w, h, bx, by, adv_px, png_bytes, mode="3d", src_tag=""):
+    if not cache_dir:
+        return
+    try:
+        os.makedirs(cache_dir, exist_ok=True)
+        key = _zwj_cache_key(seq_cps, ppem, supersample, mode=mode, src_tag=src_tag)
+        with open(os.path.join(cache_dir, f"zwj_{key}.json"), "w", encoding="utf-8") as f:
+            json.dump({"seq": list(seq_cps), "w": w, "h": h, "bx": bx, "by": by, "adv_px": adv_px}, f)
+        with open(os.path.join(cache_dir, f"zwj_{key}.png"), "wb") as f:
+            f.write(png_bytes)
+    except Exception:
+        pass
+
+_WORKER_TF_CACHE = {}
+
+def render_one_glyph_worker(args):
+    gid, gname, font_path, ppem, supersample, upm, ascent, adv_units = args
+    try:
+        import skia as _skia
+        from PIL import Image as _Image
+        import io as _io
+
+        ss = 2 if supersample else 1
+        ss_ppem = ppem * ss
+        typeface = _WORKER_TF_CACHE.get(font_path)
+        if typeface is None:
+            typeface = _skia.Typeface.MakeFromFile(font_path)
+            if typeface is None:
+                return None
+            _WORKER_TF_CACHE[font_path] = typeface
+        sk_font = _skia.Font(typeface, float(ss_ppem))
+        sk_font.setEdging(_skia.Font.Edging.kAntiAlias)
+
+        scale_ss = ss_ppem / float(upm)
+        ascender_ss = int(round(ascent * scale_ss))
+        pad_ss = int(ss_ppem * 0.50)
+        canvas_w = int(ss_ppem * 2.2) + pad_ss * 2
+        canvas_h = int(ss_ppem * 2.0) + pad_ss * 2
+        baseline_y_ss = pad_ss + ascender_ss
+        dyn_pad = max(5, int(round(ppem * 0.055)))
+
+        img_info = _skia.ImageInfo.Make(
+            canvas_w, canvas_h,
+            _skia.ColorType.kRGBA_8888_ColorType,
+            _skia.AlphaType.kUnpremul_AlphaType,
+        )
+        surface = _skia.Surface.MakeRaster(img_info)
+        canvas = surface.getCanvas()
+        canvas.clear(_skia.ColorTRANSPARENT)
+        paint = _skia.Paint(AntiAlias=True)
+        blob = _skia.TextBlob.MakeFromText(
+            bytes([gid & 0xFF, (gid >> 8) & 0xFF]),
+            sk_font,
+            _skia.TextEncoding.kGlyphID,
+        )
+        canvas.drawTextBlob(blob, float(pad_ss), float(baseline_y_ss), paint)
+
+        pil_img = _Image.frombytes(
+            "RGBA", (canvas_w, canvas_h),
+            surface.makeImageSnapshot().tobytes(), "raw", "RGBA",
+        )
+        bbox = pil_img.getbbox()
+        if bbox is None:
+            return None
+
+        x0, y0, x1, y1 = bbox
+        x0 = max(0, x0 - dyn_pad * ss)
+        y0 = max(0, y0 - dyn_pad * ss)
+        x1 = min(canvas_w, x1 + dyn_pad * ss)
+        y1 = min(canvas_h, y1 + dyn_pad * ss)
+        cropped_ss = pil_img.crop((x0, y0, x1, y1))
+        w_ss, h_ss = cropped_ss.size
+
+        target_w = max(1, int(round(w_ss / float(ss))))
+        target_h = max(1, int(round(h_ss / float(ss))))
+        if target_w > 255 or target_h > 255:
+            s = min(255 / target_w, 255 / target_h)
+            target_w = max(1, int(target_w * s))
+            target_h = max(1, int(target_h * s))
+        cropped = cropped_ss.resize((target_w, target_h), _Image.Resampling.LANCZOS)
+        w, h = cropped.size
+        bx = int(round((x0 - pad_ss) / float(ss)))
+        by = int(round((baseline_y_ss - y0) / float(ss)))
+        scale = ppem / float(upm)
+        adv_px = max(1, min(255, int(round(adv_units * scale))))
+
+        buf = _io.BytesIO()
+        cropped.save(buf, format="PNG", optimize=True)
+        return (gid, gname, w, h, bx, by, adv_px, buf.getvalue())
+    except Exception:
+        return None
+
+
+def render_colrv1_to_cbdt(
+    input_ttf, output_ttf, ppem=109, quality=90, mode="3d",
+    strip_colr=False, lang="en", pc_hybrid=False, force_rerender=False,
+    no_supersample=False, workers=0, cache_dir=".cbdt_cache",
+):
     t0 = time.time()
     txt = LANG_PACK.get(lang, LANG_PACK["en"])
     mode_upper = mode.upper()
@@ -712,6 +1121,7 @@ def render_colrv1_to_cbdt(input_ttf, output_ttf, ppem=109, quality=90, mode="3d"
         sk_font = skia.Font(typeface, float(ppem))
         sk_font.setEdging(skia.Font.Edging.kAntiAlias)
 
+        print("[*] Parsing OpenType tables & 65,000+ glyphs from source font...", flush=True)
         font = ttLib.TTFont(input_ttf, lazy=False)
         if "COLR" not in font or "CPAL" not in font:
             raise ValueError(txt["err_no_colr"])
@@ -742,80 +1152,171 @@ def render_colrv1_to_cbdt(input_ttf, output_ttf, ppem=109, quality=90, mode="3d"
         print(txt["info_in"].format(path=input_ttf, mode=mode_upper))
         print(txt["info_out"].format(path=output_ttf))
         print(txt["info_comp"].format(engine=comp_engine))
-        print(txt["info_total"].format(count=len(color_glyph_names), ppem=ppem))
 
-        pad = int(ppem * 0.45)
-        canvas_w = int(ppem * 2.0) + pad * 2
-        canvas_h = int(ppem * 1.8) + pad * 2
-        baseline_y = pad + ascender
+        supersample = not no_supersample
+        ss_factor = 2 if supersample else 1
+        ss_ppem = ppem * ss_factor
+        print(txt["info_total"].format(count=len(color_glyph_names), ppem=ppem, ss=ss_ppem))
+        if supersample and "info_ss" in txt:
+            print(txt["info_ss"])
+        elif not supersample:
+            msg = {
+                "en": "[*] Supersampling OFF (--no-supersample) → faster, slightly lower quality.",
+                "vi": "[*] Đã tắt supersampling (--no-supersample) → nhanh hơn, chất lượng hơi giảm.",
+                "zh": "[*] 已关闭超采样 (--no-supersample) → 更快，质量略降。",
+                "ru": "[*] Supersampling выключен (--no-supersample) → быстрее, качество чуть ниже.",
+            }.get(lang, "[*] Supersampling OFF.")
+            print(msg)
 
-        img_info = skia.ImageInfo.Make(
-            canvas_w,
-            canvas_h,
-            skia.ColorType.kRGBA_8888_ColorType,
-            skia.AlphaType.kUnpremul_AlphaType,
-        )
+        # CPU detection & workers
+        cpu_n = os.cpu_count() or 4
+        if workers <= 0:
+            workers = max(1, min(cpu_n, 8))  # auto, cap 8
+        workers = max(1, int(workers))
+        msg_w = {
+            "en": f"[*] CPU cores detected: {cpu_n} → using {workers} worker(s) for render.",
+            "vi": f"[*] Phát hiện {cpu_n} nhân CPU → dùng {workers} worker render.",
+            "zh": f"[*] 检测到 {cpu_n} 个 CPU 核心 → 使用 {workers} 个渲染进程。",
+            "ru": f"[*] Обнаружено ядер CPU: {cpu_n} → используем {workers} воркер(ов).",
+        }.get(lang, f"[*] CPU={cpu_n}, workers={workers}")
+        print(msg_w)
 
+        if cache_dir:
+            os.makedirs(cache_dir, exist_ok=True)
+            msg_c = {
+                "en": f"[*] Disk cache: {os.path.abspath(cache_dir)}",
+                "vi": f"[*] Cache đĩa: {os.path.abspath(cache_dir)}",
+                "zh": f"[*] 磁盘缓存: {os.path.abspath(cache_dir)}",
+                "ru": f"[*] Кэш на диске: {os.path.abspath(cache_dir)}",
+            }.get(lang, f"[*] Cache: {cache_dir}")
+            print(msg_c)
+
+        # --- Reuse existing high-quality CBDT glyphs (skip re-render) ---
+        if force_rerender:
+            reused_map = {}
+            msg = {
+                "en": "[*] --force-rerender: ignoring existing CBDT, will re-render every glyph.",
+                "vi": "[*] --force-rerender: bỏ qua CBDT cũ, sẽ render lại toàn bộ glyph.",
+                "zh": "[*] --force-rerender: 忽略已有 CBDT，将重新渲染全部字形。",
+                "ru": "[*] --force-rerender: игнорируем существующий CBDT, перерисовываем все глифы.",
+            }.get(lang, "[*] --force-rerender active.")
+            print(msg)
+        else:
+            reused_map = load_reusable_cbdt(font, ppem)
+        reused_count = 0
+        to_render = set()
+        for gname in color_glyph_names:
+            if gname in reused_map:
+                reused_count += 1
+            else:
+                to_render.add(gname)
+        if reused_count:
+            msg = {
+                "en": f"[+] Reusing {reused_count} existing CBDT glyphs (skip re-render) → only {len(to_render)} left to render.",
+                "vi": f"[+] Tái sử dụng {reused_count} glyph CBDT sẵn có (bỏ qua render lại) → chỉ còn {len(to_render)} glyph cần render.",
+                "zh": f"[+] 复用已有 {reused_count} 个 CBDT 字形（跳过重新渲染）→ 仅剩 {len(to_render)} 个需要渲染。",
+                "ru": f"[+] Повторно используем {reused_count} существующих CBDT глифов → осталось отрисовать {len(to_render)}.",
+            }.get(lang, f"[+] Reusing {reused_count} CBDT glyphs → {len(to_render)} to render.")
+            print(msg)
+
+        # Build job list (gid, gname, ...) + try disk cache first
+        jobs = []
         raw_tasks = []
-        total_v1 = len(color_glyph_names)
-        done = 0
-
+        cache_hits = 0
+        ascent_units = font["hhea"].ascent
+        src_tag = f"{os.path.basename(input_ttf)}_{os.path.getsize(input_ttf)}"
+        ascent_units = font["hhea"].ascent
         for gid, gname in enumerate(original_order):
-            if gname not in color_glyph_names:
+            if gname not in to_render:
                 continue
-
-            done += 1
-            if done % 300 == 0 or done == total_v1:
-                print(txt["prog_render"].format(mode=mode_upper, done=done, total=total_v1, pct=done * 100 // total_v1), end="\r")
-
-            surface = skia.Surface.MakeRaster(img_info)
-            canvas = surface.getCanvas()
-            canvas.clear(skia.ColorTRANSPARENT)
-
-            paint = skia.Paint(AntiAlias=True)
-            blob = skia.TextBlob.MakeFromText(
-                bytes([gid & 0xFF, (gid >> 8) & 0xFF]),
-                sk_font,
-                skia.TextEncoding.kGlyphID,
-            )
-            canvas.drawTextBlob(blob, float(pad), float(baseline_y), paint)
-
-            img_sk = surface.makeImageSnapshot()
-            pil_img = Image.frombytes("RGBA", (canvas_w, canvas_h), img_sk.tobytes(), "raw", "RGBA")
-
-            bbox = pil_img.getbbox()
-            if bbox is None:
+            # Disk cache?
+            cached = cache_get(cache_dir, gname, ppem, supersample, mode=mode, src_tag=src_tag)
+            if cached is not None:
+                w, h, bx, by, adv_px, png = cached
+                raw_tasks.append((gid, gname, w, h, bx, by, adv_px, png))
+                cache_hits += 1
                 continue
+            adv_units, _ = font["hmtx"].metrics.get(gname, (upm, 0))
+            jobs.append((gid, gname, skia_input_path, ppem, supersample, upm, ascent_units, adv_units))
 
-            x0, y0, x1, y1 = bbox
-            cropped = pil_img.crop(bbox)
-            w, h = cropped.size
-            bx = x0 - pad
-            by = baseline_y - y0
 
-            if w > MAX_BYTE or h > MAX_BYTE:
-                s = min(MAX_BYTE / w, MAX_BYTE / h)
-                w, h = max(1, int(w * s)), max(1, int(h * s))
-                cropped = cropped.resize((w, h), Image.Resampling.LANCZOS)
-                bx, by = int(bx * s), int(by * s)
+        if cache_hits:
+            msg = {
+                "en": f"[+] Cache hit: {cache_hits} glyphs loaded from disk.",
+                "vi": f"[+] Cache hit: {cache_hits} glyph lấy từ đĩa.",
+                "zh": f"[+] 缓存命中: {cache_hits} 个字形从磁盘加载。",
+                "ru": f"[+] Попадание в кэш: {cache_hits} глифов с диска.",
+            }.get(lang, f"[+] Cache hits: {cache_hits}")
+            print(msg)
 
-            adv_units, _ = font["hmtx"].metrics[gname]
-            adv_px = max(1, min(MAX_BYTE, int(round(adv_units * scale))))
+        total_v1 = len(jobs) + cache_hits
+        t_render = time.time()
+        done = cache_hits
 
-            buf = io.BytesIO()
-            cropped.save(buf, format="PNG", optimize=True)
-            raw_tasks.append((gid, gname, w, h, bx, by, adv_px, buf.getvalue()))
+        if jobs:
+            if workers == 1:
+                # Sequential (same process — best for debugging)
+                for job in jobs:
+                    result = render_one_glyph_worker(job)
+                    done += 1
+                    if done % 20 == 0 or done == total_v1 or done == 1:
+                        print_progress(done, max(1, total_v1), t_render, txt, key="prog_render", mode=mode_upper)
+                    if result is None:
+                        continue
+                    gid, gname, w, h, bx, by, adv_px, png = result
+                    cache_put(cache_dir, gname, ppem, supersample, w, h, bx, by, adv_px, png, mode=mode, src_tag=src_tag)
+                    raw_tasks.append(result)
+            else:
+                # Parallel ProcessPool
+                with ProcessPoolExecutor(max_workers=workers) as ex:
+                    futs = {ex.submit(render_one_glyph_worker, job): job[1] for job in jobs}
+                    for fut in as_completed(futs):
+                        done += 1
+                        if done % 20 == 0 or done == total_v1 or done == 1:
+                            print_progress(done, max(1, total_v1), t_render, txt, key="prog_render", mode=mode_upper)
+                        try:
+                            result = fut.result()
+                        except Exception:
+                            result = None
+                        if result is None:
+                            continue
+                        gid, gname, w, h, bx, by, adv_px, png = result
+                        cache_put(cache_dir, gname, ppem, supersample, w, h, bx, by, adv_px, png, mode=mode, src_tag=src_tag)
+                        raw_tasks.append(result)
 
-        print("\n" + txt["prog_compress"].format(count=len(raw_tasks)))
+        print_progress(max(1, total_v1), max(1, total_v1), t_render, txt, key="prog_render", mode=mode_upper)
+        total_png = len(raw_tasks)
+        print(txt["prog_compress"].format(count=total_png))
         compressed_map = {}
 
         def _compress_worker(task_item):
             _, gn, _, _, _, _, _, raw_png = task_item
             return gn, compress_png(raw_png, quality)
 
+        t_compress = time.time()
+        done_png = 0
+
         with ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
-            for gn, c_bytes in ex.map(_compress_worker, raw_tasks):
-                compressed_map[gn] = c_bytes
+            futs = {ex.submit(_compress_worker, item): item[1] for item in raw_tasks}
+            for fut in as_completed(futs):
+                done_png += 1
+                gname = futs[fut]
+                try:
+                    gn, c_bytes = fut.result()
+                    compressed_map[gn] = c_bytes
+                except Exception:
+                    pass
+                if done_png % 50 == 0 or done_png == total_png:
+                    pct_png = done_png * 100 // total_png
+                    elapsed_png = time.time() - t_compress
+                    eta_png = elapsed_png / done_png * (total_png - done_png) if done_png > 0 else None
+                    bar_len = 22
+                    filled_png = int(bar_len * done_png / total_png)
+                    bar_png = "█" * filled_png + "░" * (bar_len - filled_png)
+                    eta_str = format_eta(eta_png) if eta_png else "..."
+                    print(f"\r    [{bar_png}] {txt['prog_compress_label']} {done_png}/{total_png} ({pct_png}%) | {txt.get('time_remaining', 'Còn lại')} {eta_str}   ", end="", flush=True)
+        compress_time = time.time() - t_compress
+        print(f"\n{txt['compress_done'].format(count=total_png, sec=compress_time)}")
 
         data = {}
         valid = []
@@ -832,12 +1333,22 @@ def render_colrv1_to_cbdt(input_ttf, output_ttf, ppem=109, quality=90, mode="3d"
             data[gname] = glyph
             valid.append((gid, gname))
 
+        # Merge reused CBDT glyphs (keep previous high-quality bitmaps)
+        order_index = {name: i for i, name in enumerate(original_order)}
+        for gname, glyph in reused_map.items():
+            if gname not in data and gname in color_glyph_names:
+                data[gname] = glyph
+                gid = order_index.get(gname, 0)
+                valid.append((gid, gname))
+
         if not pc_hybrid:
-            fam_data, fam_pairs = render_native_win11_zwj_families(font, skia_input_path, sk_font, ppem, quality, txt)
+            fam_data, fam_pairs = render_native_win11_zwj_families(font, skia_input_path, sk_font, ppem, quality, supersample, mode, cache_dir, src_tag, txt)            
             data.update(fam_data)
             valid.extend(fam_pairs)
 
         valid.sort()
+        if not valid:
+            raise RuntimeError("No glyphs to put into CBDT (empty after reuse + render).")
 
         first_gid, _ = next(iter(valid))
         last_gid, _ = valid[-1]
@@ -949,9 +1460,34 @@ def run_interactive_wizard():
         default_dst = "seguiemj_2d_pro5.ttf" if mode == "2d" else "seguiemj_3d_pro5.ttf"
         dst_path = input(txt["prompt_dst"].format(default=default_dst)).strip().strip('"') or default_dst
 
+        # Detect CPU and ask user about parallel workers
+        cpu_n = os.cpu_count() or 4
+        print("-" * 72)
+        print(f"  CPU cores: {cpu_n}")
+        prompts = {
+            "en": f"Render mode? [1] Auto multi-process ({min(cpu_n,8)} workers)  [2] Sequential (safer)  [default=1]: ",
+            "vi": f"Chế độ render? [1] Đa tiến trình tự động ({min(cpu_n,8)} workers)  [2] Tuần tự (an toàn hơn)  [mặc định=1]: ",
+            "zh": f"渲染模式？[1] 自动多进程 ({min(cpu_n,8)} workers)  [2] 串行（更稳）  [默认=1]: ",
+            "ru": f"Режим рендера? [1] Авто мультипроцесс ({min(cpu_n,8)} workers)  [2] Последовательно  [по умолч.=1]: ",
+        }
+        w_choice = input(prompts.get(lang, prompts["en"])).strip()
+        workers = 1 if w_choice == "2" else 0  # 0 = auto
+
+        ss_prompts = {
+            "en": "Supersampling x2 (better quality, slower)? [Y/n]: ",
+            "vi": "Bật supersampling x2 (chất lượng cao hơn, chậm hơn)? [Y/n]: ",
+            "zh": "启用 x2 超采样（更高质量，更慢）？[Y/n]: ",
+            "ru": "Включить supersampling x2 (лучше качество, медленнее)? [Y/n]: ",
+        }
+        ss_ans = input(ss_prompts.get(lang, ss_prompts["en"])).strip().lower()
+        no_supersample = ss_ans in ("n", "no", "0")
+
         print("-" * 72)
         try:
-            render_colrv1_to_cbdt(src_path, dst_path, ppem=109, quality=90, mode=mode, lang=lang)
+            render_colrv1_to_cbdt(
+                src_path, dst_path, ppem=109, quality=90, mode=mode, lang=lang,
+                no_supersample=no_supersample, workers=workers, cache_dir=".cbdt_cache",
+            )
         except Exception as exc:
             print(f"\n[FAILED] {type(exc).__name__}: {exc}")
 
@@ -973,11 +1509,19 @@ if __name__ == "__main__":
         parser.add_argument("--quality", type=int, default=90, help="PNG quality 1-100 (Default: 90)")
         parser.add_argument("--pc-hybrid", action="store_true", help="Only bake missing ZWJ sequences into CBDT (Win11 PC vector priority)")
         parser.add_argument("--strip-colr", action="store_true", help="Strip COLR/CPAL tables")
+        parser.add_argument("--force-rerender", action="store_true", help="Ignore existing CBDT and re-render every glyph")
+        parser.add_argument("--no-supersample", action="store_true", help="Disable x2 supersampling (faster)")
+        parser.add_argument("--workers", type=int, default=0, help="Parallel render workers (0=auto, 1=sequential)")
+        parser.add_argument("--cache-dir", default=".cbdt_cache", help="Disk cache folder for PNG (empty=disable)")
         parser.add_argument("--lang", choices=["en", "vi", "zh", "ru"], default="en", help="UI language")
         args = parser.parse_args()
 
         try:
-            render_colrv1_to_cbdt(args.input, args.output, args.ppem, args.quality, args.mode, args.strip_colr, args.lang, args.pc_hybrid)
+            render_colrv1_to_cbdt(
+                args.input, args.output, args.ppem, args.quality, args.mode,
+                args.strip_colr, args.lang, args.pc_hybrid, args.force_rerender,
+                args.no_supersample, args.workers, args.cache_dir or None,
+            )
         except Exception as exc:
             print(f"\n[FAILED] {type(exc).__name__}: {exc}")
             sys.exit(1)
