@@ -23,13 +23,55 @@
 </div>
 
 
-> 🌐 **[Live Showcase (4 Languages)](https://tuannvbg.github.io/flag-emoji-for-windows-pro)** • 🔤 **Unicode 1.0 → 18.0** • 🪟 **Win11 Pure Hybrid (`13.59 MB`)** • 🖥️ **Ultra HD 8-Strike (`20→192px`)** • 📱 **Honor / Huawei `.hwt` Ready** • ✅ **Solves Issue #3**
+> 🌐 **[Live Showcase (4 Languages)](https://tuannvbg.github.io/flag-emoji-for-windows-pro)** • 📋 **[Changelog (`v2.0.0`)](CHANGELOG.md)** • 🛠️ **[Engineering Notes](ENGINEERING_NOTES.md)** • 🔤 **Unicode 1.0 → 18.0** • 🪟 **Win11 Pure Hybrid (`13.64 MB`)** • 🖥️ **Ultra HD 8-Strike (`20→192px`)** • 📱 **Honor / Huawei `.hwt` Ready** • ✅ **Solves Issue #3**
 
 
 **The Ultimate All-in-One Emoji Engine for Windows 11, Windows 10 & Android / Honor MagicOS.**  
 Combines native Windows 11 **3D `COLRv1`** vectors with **7,079+ crisp `CBDT/CBLC` bitmaps**, **all 262 country & subdivision flags**, **3,136 native multi-skin-tone ZWJ sequences**, and **full Unicode 17.0 & 18.0** support in a clean, modular binary pipeline.
 
 👉 **[Explore the 4-Language Interactive Showcase & Debug Gallery](https://tuannvbg.github.io/flag-emoji-for-windows-pro)**
+
+---
+
+📋 **[Full Changelog (`v1.0.0` → `v2.0.0`)](CHANGELOG.md)** | 🌐 **Ecosystem Trilogy:** [Gen 1 (`unicode-flags-for-windows`)](https://github.com/tuannvbg/unicode-flags-for-windows) • **Gen 2 (`flag-emoji-for-windows-pro`)** • [Gen 3 (`universal-emoji-forge`)](https://github.com/tuannvbg/universal-emoji-forge)
+
+---
+
+## 🆕 What's New in `v2.0.0` (`Typographic Precision Edition` — `PASS 100%`)
+
+Building upon the **`v1.0.0` Hybrid `COLRv1` + `CBDT` architecture** below, **`v2.0.0`** introduces full OpenType metric standardization, tighter Shared-GID recycling, 2x supersampling, and automated 1-Click installers:
+
+1. **Exact `hmtx` & Line-Height Lock (`add_emoji_smart_cbdt_pro.py`):**
+   * Synchronizes `advanceWidth = 2812` and `lsb = 0` across **100% of recycled `COLR` slots** (`457` bitmaps) and newly injected flags/sequences—eliminating tight inline spacing (`A🇻🇳B`) in Chromium browsers (Vivaldi, Chrome, Edge).
+   * Locks all 11 global bounding-box and line-height metrics (`head`, `hhea`, `OS/2`) with `reorderTables=False` to match stock Microsoft `seguiemj.ttf` 100%, reducing `PureHybrid` glyph count from `65,352` (`v1.0`) down to **`64,895 / 65,535` (`+12 GIDs`)** and `FullHybrid` from `65,527` down to **`65,192 / 65,535`**—while preserving **65,077** to **58,456 free `CBDT` slots** for Unicode 19.0+.
+2. **2x Supersampling, Dynamic Padding & Disk Cache (`colr2cbdt_3d_skia.py`):**
+   * Renders at `218px` (`2x`) before `LANCZOS` downscaling to `109px` with `5.5%` dynamic shadow padding, multi-process workers, persistent `.cbdt_cache` disk caching, and `BearingY <= sTypoAscender` anti-clipping (**0 clipped bitmaps**).
+3. **1-Click UAC `.bat` & `.reg` Auto-Installer + 4-Language QA Suite (`EN / VI / ZH / RU`):**
+   * Automatically generates admin-elevated `Install_<font>.bat` + UTF-16 LE `Install_<font>.reg` scripts (`Restore_Stock_SegoeUIEmoji.bat` to revert), plus `audit_typographic_metrics.py` (`PASS 100%`) and `build_vivaldi_qa.py` (zero-reboot `@font-face` browser comparator).
+
+   ![v1.0 vs v2.0 Typographic & Anti-Clipping QA](assets/v1_vs_v2_qa.png)  
+   *Side-by-side Chromium/Vivaldi verification (`14px → 72px`): stock `seguiemj.ttf` (Col #1), `v1.0` (Col #2), and `v2.0` (`PASS 100%`, Col #3).*
+
+   ![v2.0 OpenType Glyph Budget & Typographic PASS 100% Audit](assets/glyph_budget_proof_v2.png)  
+   *`v2.0` binary audit (`fontTools`): `PureHybrid` reduced to `64,895 / 65,535` (`+12 GIDs`) and `FullHybrid` reduced to `65,192 / 65,535` with `PASS 100%` across all 4 typographic checks.*
+
+### ⚡ `v2.0.0` Quick Install, Build & Developer Benchmark Commands
+
+* **1-Click Install (Windows 11 / 10):**  
+  Double-click the auto-generated `Install_<font_name>.bat` (requests UAC admin rights, copies the font to `C:\Windows\Fonts\`, and imports `Install_<font_name>.reg`), then restart your browser.
+* **Build Full 3D Hybrid (`Win11 + Win10` — `65,192 / 65,535` GIDs):**
+  ```bash
+  python colr2cbdt_3d_skia.py seguiemj.ttf seguiemj_full_base_v2.ttf --lang en && python add_emoji_smart_cbdt_pro.py seguiemj_full_base_v2.ttf NotoColorEmoji.ttf Twemoji.Mozilla_cbdt.ttf seguiemj_full_3d_v2.ttf --lang en
+  ```
+* **Reproduce OpenType Glyph & `CBDT` Slot Budget Audit + `PASS 100%` Check:**
+  ```bash
+  python -c "from fontTools.ttLib import TTFont; files=[('Microsoft Stock (seguiemj.ttf)', 'seguiemj.ttf'), ('Win11 PureHybrid v2.0 (13.64 MB)', 'seguiemj_pc_3d_v2.ttf'), ('Win11+Win10 FullHybrid v2.0', 'seguiemj_full_3d_v2.ttf')]; print(f'{\"Font Edition\":<38} | {\"Total GID\":<14} | {\"COLR Vectors\":<12} | {\"CBDT Bitmaps\":<14} | {\"Free CBDT Slots\"}'); print('-'*98); [print(f'{n:<38} | {len(TTFont(p).getGlyphOrder()):>6}/65535   | {len(TTFont(p)[\"COLR\"].table.BaseGlyphRecordArray.BaseGlyphRecord) if \"COLR\" in TTFont(p) else 0:>12} | {len(next(iter(TTFont(p)[\"CBDT\"].strikeData))) if \"CBDT\" in TTFont(p) else 0:>6}/65535   | {(65535 - (len(next(iter(TTFont(p)[\"CBDT\"].strikeData))) if \"CBDT\" in TTFont(p) else 0)):>15}') for n,p in files]" && python audit_typographic_metrics.py seguiemj.ttf seguiemj_full_3d_v2.ttf --lang en
+  ```
+* **Zero-Reboot Side-by-Side Browser QA (`14px → 72px`):**
+  ```bash
+  python build_vivaldi_qa.py seguiemj.ttf seguiemj_pc_base_v2.ttf seguiemj_pc_3d_v2.ttf --lang=en
+  ```
+
 
 ---
 
