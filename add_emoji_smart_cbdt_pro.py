@@ -10,12 +10,31 @@ Smart CBDT patcher cho Windows Segoe CBDT & Mobile:
 - Tự động resize bitmap về đúng ppem của font gốc & nén pngquant
 
 Cách chạy:
-    python add_emoji_smart_cbdt_pro4.py seguiemj_3d_pro3.ttf NotoColorEmoji.ttf Twemoji.Mozilla_cbdt3a.ttf seguiemj_3d_pro3_final.ttf
+    python add_emoji_smart_cbdt_pro.py seguiemj_pc_3d.ttf NotoColorEmoji.ttf Twemoji.Mozilla_cbdt3.ttf seguiemj_3d_final20261201.ttf
     final python: 
     1. python colr2cbdt_3d_skia_v4.py seguiemj.ttf seguiemj_3d_pro3.ttf (Xuất chuẩn màu vàng 3D tròn trịa, không cắt viền).
-    2. python add_emoji_smart_cbdt_pro5.py seguiemj_3d_pro6.ttf NotoColorEmoji.ttf Twemoji.Mozilla_cbdt3b.ttf seguiemj_3d_pro6_final5.ttf
+    2. python add_emoji_smart_cbdt_pro.py seguiemj_3d_pro6.ttf NotoColorEmoji.ttf Twemoji.Mozilla_cbdt3b.ttf seguiemj_3d_pro6_final5.ttf
     3. python merge_emoji_into_honor_font_pro.py template.hwt seguiemj_3d_pro3_final.ttf Win11_3D_Pro2_Honor.hwt
 note: 2026-11-22 11h59: fix cờ bằng nhau hết
+
+python add_emoji_smart_cbdt_pro.py seguiemj_pc_3d.ttf NotoColorEmoji.ttf Twemoji.Mozilla_cbdt.ttf seguiemj_3d_final20261201.ttf
+========================================================================
+FEATURE DETECTION ON BASE FONT:
+  Unicode 17.0 : Already present (Skipped)
+  Unicode 18.0 : Missing -> Will inject
+  262 Flags    : Missing -> Will inject
+========================================================================
+[*] Injecting Unicode 17.0/18.0 single emojis & 185 ZWJ/skin-tone sequences...
+[*] Injecting 259 country flags & 3 subdivision flags...
+[*] Resizing & compressing 456 bitmaps in parallel...
+========================================================================
+[SUCCESS] Done in 35.88s! Glyphs: 65192/65535 | Saved: seguiemj_3d_final20261201.ttf (41.06 MB)
+🛡️  Glyph Budget: 65192/65535 (+12 GID) | Recycled COLR slots: 456 | Free CBDT slots for U19+: 58456
+========================================================================
+python add_emoji_smart_cbdt_pro.py seguiemj_pc_base_v2.ttf NotoColorEmoji.ttf Twemoji.Mozilla_cbdt.ttf seguiemj_pc_3d_v2.ttf --lang vi && python audit_typographic_metrics.py seguiemj.ttf seguiemj_pc_3d_v2.ttf
+ Author  : tuannvbg
+ Code by : Gemini AI
+ Date    : 2026-12-12
 """ 
 # ============================================================================
 # add_emoji_smart_cbdt_pro4.py (Phần 1/5)
@@ -116,6 +135,9 @@ LANG_PACK = {
         "step_u1718": "[*] Injecting Unicode 17.0/18.0 single emojis & {seq} ZWJ/skin-tone sequences...",
         "step_flags": "[*] Injecting {nat} country flags & {sub} subdivision flags...",
         "step_bmp": "[*] Resizing & compressing {count} bitmaps in parallel...",
+        "log_recycled": "🛡️  Shared-GID Recycling : {used} COLR slots reused | {rem} COLR slots remaining",
+        "log_headroom": "🚀 Unicode 19.0+ Headroom: {headroom:,} total free slots ({free:,} unallocated GIDs + {rem:,} Shared-GIDs)",
+        "budget": "🛡️  Glyph Budget: {glyphs}/65535 (+{added} GID) | Recycled COLR slots: {recycled} | Free CBDT slots for U19+: {free_cbdt}",
         "done_msg": "[SUCCESS] Done in {sec:.2f}s! Glyphs: {glyphs}/65535 | Saved: {path} ({mb:.2f} MB)",
         "next_action": "\nNext step:\n  (1) Return to main menu\n  (0) Exit program\nYour choice (1/0): ",
         "bye": "Goodbye! Happy font building!",
@@ -146,6 +168,9 @@ LANG_PACK = {
         "step_u1718": "[*] Đang cấy emoji đơn U17/U18 & {seq} chuỗi tổ hợp ZWJ/màu da...",
         "step_flags": "[*] Đang cấy {nat} quốc kỳ & {sub} cờ tiểu vùng...",
         "step_bmp": "[*] Đang căn chỉnh & nén đa luồng {count} ảnh bitmap...",
+        "log_recycled": "🛡️  Tái chế Shared-GID   : Đã dùng {used} slot COLR | Còn lại {rem} slot COLR",
+        "log_headroom": "🚀 Dư địa Unicode 19.0+ : {headroom:,} slot trống ({free:,} GID mới + {rem:,} Shared-GID)",        
+        "budget": "🛡️  Ngân sách Glyph: {glyphs}/65535 (+{added} GID) | Đã tái chế COLR: {recycled} | Slot CBDT trống cho U19+: {free_cbdt}",
         "done_msg": "[THÀNH CÔNG] Xong trong {sec:.2f}s! Tổng glyph: {glyphs}/65535 | Đã lưu: {path} ({mb:.2f} MB)",
         "next_action": "\nBạn muốn làm gì tiếp theo?\n  (1) Quay lại menu chính\n  (0) Thoát chương trình\nLựa chọn của bạn (1/0): ",
         "bye": "Tạm biệt! Chúc bạn build font thành công!",
@@ -176,6 +201,9 @@ LANG_PACK = {
         "step_u1718": "[*] 正在注入 U17/U18 单体表情及 {seq} 个 ZWJ/肤色组合序列...",
         "step_flags": "[*] 正在注入 {nat} 面国家旗帜与 {sub} 面地区旗帜...",
         "step_bmp": "[*] 正在多线程缩放并压缩 {count} 张位图...",
+        "log_recycled": "🛡️  Shared-GID 槽位回收  : 已复用 {used} 个 COLR 槽位 | 剩余 {rem} 个 COLR 槽位",
+        "log_headroom": "🚀 Unicode 19.0+ 余量  : 共 {headroom:,} 个可用槽位 ({free:,} 未分配 GID + {rem:,} Shared-GID)",        
+        "budget": "🛡️  字形预算审计: {glyphs}/65535 (+{added} GID) | 已回收 COLR 槽位: {recycled} | U19+ 空闲 CBDT 槽位: {free_cbdt}",
         "done_msg": "[成功] 耗时 {sec:.2f} 秒完成！字形总数: {glyphs}/65535 | 已保存: {path} ({mb:.2f} MB)",
         "next_action": "\n接下来您想做什么？\n  (1) 返回主菜单继续操作\n  (0) 退出程序\n请输入选项 (1/0): ",
         "bye": "再见！祝您使用愉快！",
@@ -206,6 +234,9 @@ LANG_PACK = {
         "step_u1718": "[*] Внедрение одиночных U17/U18 и {seq} последовательностей ZWJ/оттенков кожи...",
         "step_flags": "[*] Внедрение {nat} флагов стран и {sub} флагов регионов...",
         "step_bmp": "[*] Многопоточное сжатие и ресайз {count} битмапов...",
+        "log_recycled": "🛡️  Ресайклинг Shared-GID: Использовано {used} слотов COLR | Осталось {rem} слотов COLR",
+        "log_headroom": "🚀 Запас для Unicode 19+: {headroom:,} свободных слотов ({free:,} новых GID + {rem:,} Shared-GID)",        
+        "budget": "🛡️  Бюджет глифов: {glyphs}/65535 (+{added} GID) | Переработано COLR: {recycled} | Свободно слотов CBDT для U19+: {free_cbdt}",
         "done_msg": "[ГОТОВО] Завершено за {sec:.2f} сек! Глифов: {glyphs}/65535 | Файл: {path} ({mb:.2f} МБ)",
         "next_action": "\nЧто вы хотите сделать дальше?\n  (1) Вернуться в главное меню\n  (0) Выйти из программы\nВаш выбор (1/0): ",
         "bye": "До свидания! Удачи в сборке шрифтов!",
@@ -308,6 +339,52 @@ def ensure_unique(name, existing, prefix="cb_"):
         counter += 1
     return cand
 
+def collect_referenced_glyphs(font, valid_names, tables=("GSUB",)):
+    skip_attrs = {"font", "ttFont", "reader", "_font"}
+    found, seen, stack = set(), set(), []
+    for tag in tables:
+        if tag in font:
+            tbl = getattr(font[tag], "table", None)
+            if tbl is not None:
+                try:
+                    tbl.ensureDecompiled(recurse=True)
+                except Exception:
+                    pass
+                stack.append(tbl)
+    while stack:
+        obj = stack.pop()
+        if isinstance(obj, str):
+            if obj in valid_names:
+                found.add(obj)
+            continue
+        if obj is None or isinstance(obj, (int, float, bool, bytes)) or id(obj) in seen:
+            continue
+        seen.add(id(obj))
+        if isinstance(obj, dict):
+            stack.extend(obj.keys())
+            stack.extend(obj.values())
+        elif isinstance(obj, (list, tuple, set)):
+            stack.extend(obj)
+        elif hasattr(obj, "__dict__"):
+            for k, v in list(vars(obj).items()):
+                if k not in skip_attrs:
+                    stack.append(v)
+    return found
+
+
+def collect_composite_components(font):
+    names = set()
+    if "glyf" not in font:
+        return names
+    glyf = font["glyf"]
+    for gname in glyf.keys():
+        try:
+            g = glyf[gname]
+            if g.isComposite():
+                names.update(c.glyphName for c in g.components)
+        except Exception:
+            continue
+    return names
 
 def has_cbdt(font):
     return "CBDT" in font and "CBLC" in font
@@ -422,16 +499,18 @@ def build_resized_cbdt_glyph(dst, src_bitmap, target_ppem, source_ppem, ref_bx, 
 
         bx = max(-128, min(127, (px_advance - new_w) // 2))
         # Căn giữa theo trục dọc so với các lá cờ chữ nhật
-        by = max(-128, min(127, (ref_by - int(round(target_ppem * 0.10))) - (max_h - new_h) // 2))
+        max_by = round(target_ppem * (dst['OS/2'].sTypoAscender / float(dst['head'].unitsPerEm))) + 1
+        by = max(-128, min(127, min(max_by, (ref_by - int(round(target_ppem * 0.10))) - (max_h - new_h) // 2)))
     else:
-        target_box = max(1, int(round(target_ppem * 0.90)))
+        target_box = max(1, int(round(target_ppem * 1.00)))
         scale = target_box / float(max(orig_w, orig_h))
         new_w = max(1, min(255, int(round(orig_w * scale))))
         new_h = max(1, min(255, int(round(orig_h * scale))))
         img = img.resize((new_w, new_h), Image.Resampling.LANCZOS)
 
         bx = max(-128, min(127, (px_advance - new_w) // 2))
-        by = max(-128, min(127, ref_by - 2))
+        max_by = round(target_ppem * (dst['OS/2'].sTypoAscender / float(dst['head'].unitsPerEm))) + 1
+        by = max(-128, min(127, min(max_by, ref_by - 1)))
 
     buf = io.BytesIO()
     img.save(buf, format="PNG", optimize=True)
@@ -604,6 +683,22 @@ def inject_into_segoe_ccmp_liga(dst, rules, prepend_lookup=False):
 # [VI] Hàm ghép emoji chính (U17/U18 + 262 cờ + Căn chỉnh & nén đa luồng CBDT)
 # [ZH] 核心补丁主函数 (U17/U18 + 262国旗 + 多线程 CBDT 位图缩放与压缩)
 # [RU] Основная функция патчинга (U17/U18 + 262 флага + многопоточный CBDT)
+def export_reg_files(out_ttf_path):
+    fname = os.path.basename(out_ttf_path)
+    stem = os.path.splitext(fname)[0]
+    reg_in = f"Install_{stem}.reg"
+    reg_re = "Restore_Stock_SegoeUIEmoji.reg"
+    bat_in = f"Install_{stem}.bat"
+    bat_re = "Restore_Stock_SegoeUIEmoji.bat"
+    hdr = "Windows Registry Editor Version 5.00\r\n\r\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts]\r\n"
+    open(reg_in, "wb").write(b"\xff\xfe" + (hdr + f'"Segoe UI Emoji (TrueType)"="{fname}"\r\n').encode("utf-16-le"))
+    open(reg_re, "wb").write(b"\xff\xfe" + (hdr + '"Segoe UI Emoji (TrueType)"="seguiemj.ttf"\r\n').encode("utf-16-le"))
+    uac = '@echo off\r\nnet session >nul 2>&1\r\nif %errorLevel% neq 0 (\r\n  powershell -NoProfile -Command "Start-Process -FilePath \'%~f0\' -Verb RunAs"\r\n  exit /b\r\n)\r\ncd /d "%~dp0"\r\n'
+    b_in = uac + f'title Install {stem}\r\necho [*] Copying {fname} to C:\\Windows\\Fonts...\r\npowershell -NoProfile -ExecutionPolicy Bypass -Command "Copy-Item -LiteralPath \'{fname}\' -Destination \'%WINDIR%\\Fonts\\{fname}\' -Force"\r\necho [*] Applying Registry Redirect...\r\nreg import "{reg_in}"\r\necho.\r\necho [OK] Installed {stem}! Restart your browser or reboot.\r\npause\r\n'
+    b_re = uac + f'title Restore Stock Segoe UI Emoji\r\nreg import "{reg_re}"\r\necho [OK] Restored stock Microsoft Segoe UI Emoji!\r\npause\r\n'
+    open(bat_in, "w", encoding="utf-8").write(b_in)
+    open(bat_re, "w", encoding="utf-8").write(b_re)
+    print(f"[+] Auto-generated 1-Click Installer: {bat_in}, {reg_in}, {bat_re}")
 def patch_emoji_font(base_path, noto_path, tw_path, out_path, lang="en"):
     t0 = time.time()
     txt = LANG_PACK.get(lang, LANG_PACK["en"])
@@ -637,6 +732,7 @@ def patch_emoji_font(base_path, noto_path, tw_path, out_path, lang="en"):
 
     existing = set(dst.getGlyphOrder())
     order = list(dst.getGlyphOrder())
+    initial_glyph_count = len(order)    
     target_adv = measure_segoe_advance(dst)
     upm = dst["head"].unitsPerEm
     glyf = dst["glyf"]
@@ -645,7 +741,7 @@ def patch_emoji_font(base_path, noto_path, tw_path, out_path, lang="en"):
     pending_bitmaps = []
     open_donors = []
 
-    # Bảo vệ toàn bộ glyph đang dùng ở cmap, GSUB, CBDT và BaseGlyph của COLR
+    # 1. Khởi tạo tập hợp protected_glyphs trước
     protected_glyphs = {".notdef", ".null", "nonmarkingreturn", "space"} | set(dst_cmap.values())
     for f_g, comps_g, lig_g in extract_all_ligatures(dst):
         protected_glyphs.add(f_g)
@@ -662,41 +758,55 @@ def patch_emoji_font(base_path, noto_path, tw_path, out_path, lang="en"):
     for sd in dst["CBDT"].strikeData:
         protected_glyphs.update(sd.keys())
 
-    # Tận dụng các glyph mảnh ghép vector rời rạc của COLR (không bao giờ gọi trực tiếp)
+    # 2. Sau đó mới gộp thêm GSUB & glyf composite vào protected_glyphs
+    protected_glyphs |= collect_referenced_glyphs(dst, existing, tables=("GSUB",))
+    protected_glyphs |= collect_composite_components(dst)
+
+
     recyclable_slots = [gn for gn in order if gn not in protected_glyphs]
+    recyclable_slots.reverse()
+    recycled_used = 0
+    recycled_set = set()
 
-    def alloc_slot(src_f, src_gname, preferred):
-        if len(order) >= 65515 and recyclable_slots:
+    def alloc_slot(src_f, src_gname, preferred, is_flag=False):
+        nonlocal recycled_used
+        if recyclable_slots:
             dg = recyclable_slots.pop()
-            g = Glyph()
-            g.numberOfContours = 0
-            g.xMin = g.yMin = g.xMax = g.yMax = 0
-            glyf[dg] = g
+            recycled_used += 1
+            recycled_set.add(dg)
+        else:
+            dg = ensure_unique(preferred, existing, prefix="cb_")
+            existing.add(dg)
+            order.append(dg)
             hmtx[dg] = (target_adv, 0)
-            pending_bitmaps.append((src_f, src_gname, dg))
-            return dg
-
-        dg = ensure_unique(preferred, existing, prefix="cb_")
-        existing.add(dg)
-        order.append(dg)
         g = Glyph()
         g.numberOfContours = 0
         g.xMin = g.yMin = g.xMax = g.yMax = 0
         glyf[dg] = g
-        hmtx[dg] = (target_adv, 0)
-        pending_bitmaps.append((src_f, src_gname, dg))
+        pending_bitmaps.append((src_f, src_gname, dg, is_flag))
         return dg
-
 
     seq_added = flag_glyphs = subflag_added = 0
 
-    if do_u17 or do_u18:
+    noto_probe = TTFont(noto_path, lazy=False)
+    noto_probe_cmap = noto_probe.getBestCmap() or {}
+    future_cps = sorted(
+        cp for cp in noto_probe_cmap
+        if cp not in dst_cmap
+        and (0x1F600 <= cp <= 0x1FAFF or 0x1F300 <= cp <= 0x1F5FF)
+        and not (0x1F1E6 <= cp <= 0x1F1FF)
+    )
+    noto_probe.close()
+    do_future = len(future_cps) > 0
+
+    if do_u17 or do_u18 or do_future:
         noto = TTFont(noto_path, lazy=False)
         open_donors.append(noto)
         src_cmap = noto.getBestCmap() or {}
         noto_rev = {v: k for k, v in src_cmap.items()}
 
-        base_list = (U17_BASE if do_u17 else []) + (U18_BASE if do_u18 else [])
+        base_list = sorted(set((U17_BASE if do_u17 else []) + (U18_BASE if do_u18 else []) + future_cps))
+        dynamic_triggers = set(U17_U18_SEQ_TRIGGERS) | set(future_cps)
         for cp in base_list:
             if cp not in src_cmap or cp in dst_cmap:
                 continue
@@ -713,7 +823,7 @@ def patch_emoji_font(base_path, noto_path, tw_path, out_path, lang="en"):
             src_cps = [noto_rev.get(g) for g in full_src_seq]
             if any(cp is None for cp in src_cps):
                 continue
-            if not any(cp in U17_U18_SEQ_TRIGGERS for cp in src_cps):
+            if not any(cp in dynamic_triggers for cp in src_cps):
                 continue
 
             dst_seq = []
@@ -764,7 +874,7 @@ def patch_emoji_font(base_path, noto_path, tw_path, out_path, lang="en"):
             if seg_name:
                 segoe_ri[tw_name] = seg_name
 
-        lig_map = {src_flag: alloc_slot(tw, src_flag, f"flag_{src_flag}") for src_flag in unique_flags}
+        lig_map = {src_flag: alloc_slot(tw, src_flag, f"flag_{src_flag}", is_flag=True) for src_flag in unique_flags}
         rules = []
         for tw_a, tw_comps, tw_lig in tw_flags:
             a = segoe_ri.get(tw_a)
@@ -800,7 +910,7 @@ def patch_emoji_font(base_path, noto_path, tw_path, out_path, lang="en"):
             src_sub_glyph = find_ligature_for_sequence(tw, tw_seq)
             if not src_sub_glyph:
                 continue
-            dst_sub_glyph = alloc_slot(tw, src_sub_glyph, f"subflag_{label.lower()}")
+            dst_sub_glyph = alloc_slot(tw, src_sub_glyph, f"subflag_{label.lower()}", is_flag=True)
             sub_rules.append((next(iter(dst_seq)), dst_seq[1:], dst_sub_glyph))
             subflag_added += 1
 
@@ -820,29 +930,37 @@ def patch_emoji_font(base_path, noto_path, tw_path, out_path, lang="en"):
         dest_data = dst["CBDT"].strikeData[strike_idx]
         ref_adv, ref_bx, ref_by = reference_bitmap_metrics(dst, strike_idx)
         px_adv = max(1, min(255, ref_adv))
-        exact_hmtx_w = int(round(px_adv * upm / float(target_ppem)))
-        for _, _, d_gn in pending_bitmaps:
-            hmtx[d_gn] = (exact_hmtx_w, 0)
+        ref_g_1f600 = dst_cmap.get(0x1F600)
+        standard_adv = hmtx[ref_g_1f600][0] if ref_g_1f600 in hmtx else upm
+        for _, _, d_gn, _ in pending_bitmaps:
+            hmtx[d_gn] = (standard_adv, 0)
         added_pairs = []
 
-
         def _bmp_worker(item):
-            src_f, src_gname, dst_gname = item
+            src_f, src_gname, dst_gname, is_flag = item
             s_idx = pick_best_donor_strike(src_f, target_ppem)
             s_strike = src_f["CBLC"].strikes[s_idx]
             s_ppem = s_strike.bitmapSizeTable.ppemY or s_strike.bitmapSizeTable.ppemX
             s_bmp = src_f["CBDT"].strikeData[s_idx].get(src_gname)
             if s_bmp is None:
                 return dst_gname, None
-            flag_item = dst_gname.startswith(("flag_", "subflag_"))
-            return dst_gname, build_resized_cbdt_glyph(dst, s_bmp, target_ppem, s_ppem, ref_bx, ref_by, px_adv, is_flag=flag_item)
+            return dst_gname, build_resized_cbdt_glyph(dst, s_bmp, target_ppem, s_ppem, ref_bx, ref_by, px_adv, is_flag=is_flag)
 
-
-        with ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
+        total_tasks = len(pending_bitmaps)
+        done_tasks = 0
+        max_w = max(1, min(2, (os.cpu_count() or 4) // 2)) if "com.termux" in os.environ.get("PREFIX", "") else min(8, os.cpu_count() or 4)
+        with ThreadPoolExecutor(max_workers=max_w) as ex:
             for dst_gname, resized_bmp in ex.map(_bmp_worker, pending_bitmaps):
+                done_tasks += 1
+                if done_tasks % 25 == 0 or done_tasks == total_tasks:
+                    pct = done_tasks * 100.0 / max(1, total_tasks)
+                    sys.stdout.write(f"\r    -> {pct:5.1f}% ({done_tasks}/{total_tasks} bitmaps)...")
+                    sys.stdout.flush()
                 if resized_bmp is not None:
                     dest_data[dst_gname] = resized_bmp
                     added_pairs.append((reverse_gid[dst_gname], dst_gname))
+        if total_tasks:
+            sys.stdout.write("\n")
 
         if added_pairs:
             added_pairs.sort()
@@ -859,6 +977,7 @@ def patch_emoji_font(base_path, noto_path, tw_path, out_path, lang="en"):
                 dest_strike.indexSubTables.append(sub_table)
                 dest_strike.bitmapSizeTable.numberOfIndexSubTables = len(dest_strike.indexSubTables)
 
+            dest_strike.indexSubTables.sort(key=lambda st: st.firstGlyphIndex)
             all_first = [st.firstGlyphIndex for st in dest_strike.indexSubTables]
             all_last = [st.lastGlyphIndex for st in dest_strike.indexSubTables]
             if all_first and all_last:
@@ -868,7 +987,16 @@ def patch_emoji_font(base_path, noto_path, tw_path, out_path, lang="en"):
     if "DSIG" in dst:
         del dst["DSIG"]
 
-    dst.save(out_path)
+    stock_ref = "seguiemj.ttf" if os.path.isfile("seguiemj.ttf") else r"C:\Windows\Fonts\seguiemj.ttf"
+    if os.path.isfile(stock_ref):
+        st_f = TTFont(stock_ref)
+        for a in ("ascent", "descent", "lineGap"): setattr(dst["hhea"], a, getattr(st_f["hhea"], a))
+        for a in ("sTypoAscender", "sTypoDescender", "sTypoLineGap", "usWinAscent", "usWinDescent"): setattr(dst["OS/2"], a, getattr(st_f["OS/2"], a))
+        for a in ("xMin", "yMin", "xMax", "yMax"): setattr(dst["head"], a, getattr(st_f["head"], a))
+        st_f.close()
+    dst.save(out_path, reorderTables=False)
+    export_reg_files(out_path)
+    total_cbdt_used = len(dst["CBDT"].strikeData[0]) if dst["CBDT"].strikeData else 0
     dst.close()
     for donor_font in open_donors:
         donor_font.close()
@@ -876,8 +1004,13 @@ def patch_emoji_font(base_path, noto_path, tw_path, out_path, lang="en"):
     size_mb = os.path.getsize(out_path) / (1024 * 1024)
     print("=" * 72)
     print(txt["done_msg"].format(sec=time.time() - t0, glyphs=len(order), path=out_path, mb=size_mb))
+    print(txt["budget"].format(
+        glyphs=len(order),
+        added=len(order) - initial_glyph_count,
+        recycled=recycled_used,
+        free_cbdt=65535 - total_cbdt_used,
+    ))
     print("=" * 72)
-
 
 # [EN] Interactive 4-language menu wizard | [VI] Menu tương tác 4 ngôn ngữ
 # [ZH] 四语言交互式向导菜单             | [RU] Интерактивное меню на 4 языках
@@ -951,4 +1084,6 @@ if __name__ == "__main__":
         except Exception as exc:
             print(f"\n[FAILED] {type(exc).__name__}: {exc}")
             sys.exit(1)
+
+
 
