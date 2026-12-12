@@ -13,10 +13,12 @@ Tài liệu này ghi lại chi tiết các nâng cấp kiến trúc, chuẩn hó
 
 ### 🔍 Đối Chiếu Trực Quan `v1.0` vs. `v2.0` (Kiểm Định Trên Chromium / Vivaldi)
 
+
 | Phiên Bản | Kiểm Định Khoảng Cách Chữ & Chống Cắt Ngọn (`Vivaldi / Chrome`) | Kết Quả `audit_typographic_metrics.py` |
 | :---: | :---: | :--- |
-| **`v1.0.0` (Trước)** | ![v1.0 vs v2.0 QA](assets/v1_vs_v2_qa.png)<br>*Cột #2 (`v1.0`): Các slot `COLR` tái chế giữ nguyên `hmtx` cũ khiến chữ kế bên bị dính sát (`A🇻🇳B`) và lệch nhẹ chiều cao.* | ⚠️ `New Flags hmtx (2812): DIFF (262)` |
-| **`v2.0.0` (Sau)** | ![v1.0 vs v2.0 QA](assets/v1_vs_v2_qa.png)<br>*Cột #3 (`v2.0`): Toàn bộ 262 cờ & chuỗi mới khóa chuẩn `advanceWidth = 2812`, `lsb = 0` và `BearingY <= sTypoAscender` từ `14px → 72px`.* | 🎉 **`PASS 100%` (Đạt cả 4 hạng mục)** |
+| **`v1.0.0` (Trước)** | ![v1.0 Before QA](assets/v1_before_qa.png)<br>*`v1.0` (`seguiemj_pc_3d_final.ttf`): Các slot `COLR` tái chế giữ nguyên `hmtx` cũ khiến chữ kế bên bị dính sát (`A🇻🇳B`) và lệch nhẹ chiều cao.* | ⚠️ `New Flags hmtx (2812): DIFF (262)` |
+| **`v2.0.0` (Sau)** | ![v1.0 vs v2.0 QA](assets/v1_vs_v2_qa.png)<br>*`v2.0` (`seguiemj_pc_3d_v2.ttf`, Cột #3): Toàn bộ 262 cờ & chuỗi mới khóa chuẩn `advanceWidth = 2812`, `lsb = 0` và `BearingY <= sTypoAscender` từ `14px → 72px`.* | 🎉 **`PASS 100%` (Đạt cả 4 hạng mục)** |
+
 
 ---
 
