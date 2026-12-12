@@ -1,14 +1,27 @@
 # 🚀 Flag Emoji for Windows Pro (`COLRv1` + `CBDT` Гибридный движок)
 
-**🌐 Язык / Language / Ngôn ngữ / 语言:**  
+**🌐 Язык / Language / Ngôn ngữ / 语言:**
 🇺🇸 [English](README.md) | 🇻🇳 [Tiếng Việt](README.vi.md) | 🇨🇳 [中文 (Chinese)](README.zh.md) | 🇷🇺 **Русский (Russian)**
 
-[![Live Showcase](https://shields.io🌐_Онлайн_превью-4_языка-38bdf8.svg)](https://github.io)
-[![Unicode](https://shields.io)](https://unicode.org)
-[![Windows 11](https://shields.ioWindows_11-Pure_Hybrid_13.59_МБ-0078D6.svg)](#)
-[![Ultra HD](https://shields.ioApple_%2B_Noto-8_уровней_20→192px-818cf8.svg)](#)
-[![Android / Honor](https://shields.ioHonor_%2F_Huawei_MagicOS-.hwt_Тема_готова-success.svg)](#)
-[![Solved Issue #3](https://shields.ioChasmical_Issue_%233-Решено_на_100%25-brightgreen.svg)](https://github.com)
+![Витрина 262 флагов и Unicode 18.0](assets/full_showcase.png)
+
+<div align="center">
+  <p>
+    <a href="https://github.com/tuannvbg/flag-emoji-for-windows-pro/releases">
+      <img src="https://img.shields.io/github/downloads/tuannvbg/flag-emoji-for-windows-pro/total?label=Downloads&style=flat" alt="Downloads"/>
+    </a>
+    <a href="https://github.com/tuannvbg/flag-emoji-for-windows-pro/stargazers">
+      <img src="https://img.shields.io/github/stars/tuannvbg/flag-emoji-for-windows-pro?color=green&label=Stars&style=flat" alt="Stars"/>
+    </a>
+    <a href="https://github.com/tuannvbg/flag-emoji-for-windows-pro/subscription">
+      <img src="https://img.shields.io/github/watchers/tuannvbg/flag-emoji-for-windows-pro?color=green&label=Watchers&style=flat" alt="Watchers"/>
+    </a>
+    <a href="https://github.com/tuannvbg/flag-emoji-for-windows-pro/forks">
+      <img src="https://img.shields.io/github/forks/tuannvbg/flag-emoji-for-windows-pro?label=Forks&style=flat-square" alt="Forks"/>
+    </a>
+  </p>
+</div>
+
 
 > 🌐 **[Витрина (4 языка)](https://tuannvbg.github.io/flag-emoji-for-windows-pro)** • 📋 **[Журнал изменений (`v2.0.0`)](CHANGELOG.ru.md)** • 🛠️ **[Инженерное руководство](ENGINEERING_NOTES.ru.md)** • 🔤 **Unicode 1.0 → 18.0** • 🪟 **Win11 Pure Hybrid (`13.64 MB`)** • 🖥️ **Ultra HD 8-Strike (`20→192px`)** • 📱 **Темы Honor / Huawei `.hwt`** • ✅ **Решает Issue #3**
 
