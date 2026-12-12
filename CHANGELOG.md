@@ -13,10 +13,12 @@ All notable architectural upgrades, typographic precision fixes, and quality ass
 
 ### 🔍 Visual Before vs. After Comparison (Chromium / Vivaldi Verification)
 
+
 | Version | Inline Spacing & Anti-Clipping Audit (`Vivaldi / Chrome`) | `audit_typographic_metrics.py` Status |
 | :---: | :---: | :--- |
-| **`v1.0.0` (Before)** | ![v1.0 vs v2.0 QA](assets/v1_vs_v2_qa.png)<br>*Col #2 (`v1.0`): Recycled `COLR` slots retained legacy `hmtx` widths, causing tight spacing (`A🇻🇳B`) and uneven vertical alignment.* | ⚠️ `New Flags hmtx (2812): DIFF (262)` |
-| **`v2.0.0` (After)** | ![v1.0 vs v2.0 QA](assets/v1_vs_v2_qa.png)<br>*Col #3 (`v2.0`): All 262 flags & sequences locked to `advanceWidth = 2812`, `lsb = 0`, and `BearingY <= sTypoAscender` across `14px → 72px`.* | 🎉 **`PASS 100%` (All 4 Checks)** |
+| **`v1.0.0` (Before)** | ![v1.0 Before QA](assets/v1_before_qa.png)<br>*`v1.0` (`seguiemj_pc_3d_final.ttf`): Recycled `COLR` slots retained legacy `hmtx` widths, causing tight spacing (`A🇻🇳B`) and uneven vertical alignment.* | ⚠️ `New Flags hmtx (2812): DIFF (262)` |
+| **`v2.0.0` (After)** | ![v1.0 vs v2.0 QA](assets/v1_vs_v2_qa.png)<br>*`v2.0` (`seguiemj_pc_3d_v2.ttf`, Col #3): All 262 flags & sequences locked to `advanceWidth = 2812`, `lsb = 0`, and `BearingY <= sTypoAscender` across `14px → 72px`.* | 🎉 **`PASS 100%` (All 4 Checks)** |
+
 
 ---
 
